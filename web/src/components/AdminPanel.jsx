@@ -43,7 +43,7 @@ export default function AdminPanel({
   return (
     <div className="pointer-events-auto flex h-full w-full items-center justify-center bg-black/40 backdrop-blur-[2px]">
       <div
-        className="nex-scroll flex max-h-[86vh] w-[440px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d16]/95 shadow-2xl"
+        className="nex-scroll flex max-h-[86vh] w-[440px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#1a1e30] shadow-2xl"
         style={{ boxShadow: '0 24px 80px rgba(0,0,0,0.6)' }}
       >
         {/* Header */}
@@ -63,7 +63,7 @@ export default function AdminPanel({
             </div>
             <div className="flex flex-col leading-tight">
               <span className="text-sm font-bold text-white">nex_watermark</span>
-              <span className="text-[11px] text-slate-300/80">
+              <span className="text-[11px] text-slate-200">
                 Admin config · syncs server-wide
               </span>
             </div>
@@ -77,7 +77,7 @@ export default function AdminPanel({
         </div>
 
         {/* Body */}
-        <div className="nex-scroll divide-y divide-white/5 overflow-y-auto px-5 py-1">
+        <div className="nex-scroll divide-y divide-white/10 overflow-y-auto px-5 py-1">
           <div className="py-1">
             <Row label="Enabled" hint="Show the watermark for everyone">
               <Toggle checked={config.enabled} onChange={(v) => set({ enabled: v })} />
@@ -235,7 +235,7 @@ export default function AdminPanel({
         <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-black/30 px-5 py-3">
           <button
             onClick={onReset}
-            className="rounded-lg px-3 py-2 text-[12px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
+            className="rounded-lg px-3 py-2 text-[12px] font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
           >
             Reset defaults
           </button>
