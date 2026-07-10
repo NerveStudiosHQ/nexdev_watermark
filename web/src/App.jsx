@@ -1,0 +1,149 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { DEFAULT_CONFIG, mergeConfig, clampConfig } from './config.js'
+import { nui, isBrowser } from './nui.js'
+import Watermark from './components/Watermark.jsx'
+import AdminPanel from './components/AdminPanel.jsx'
+import DragToolbar from './components/DragToolbar.jsx'
+
+export default function App() {
+  const [config, setConfig] = useState(DEFAULT_CONFIG)
+  const [visible, setVisible] = useState(isBrowser) // preview visible in browser
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [editMode, setEditMode] = useState(false)
+  const [upload, setUpload] = useState({ busy: false, ok: false, message: '' })
+
+  // Baseline to restore when an admin cancels; and a guard so live server
+  // syncs don't clobber an admin mid-edit.
+  const baseline = useRef(DEFAULT_CONFIG)
+  const editingRef = useRef(false)
+  editingRef.current = panelOpen || editMode
+
+  const patch = useCallback((p) => setConfig((c) => clampConfig({ ...c, ...p })), [])
+
+  // ---- Messages from the Lua client ----
+  useEffect(() => {
+    const onMessage = (e) => {
+      const d = e.data || {}
+      switch (d.action) {
+        case 'nex:config':
+          // Ignore server pushes while an admin is actively editing.
+          if (!editingRef.current) setConfig(mergeConfig(DEFAULT_CONFIG, d.config))
+          break
+        case 'nex:visible':
+          setVisible(!!d.visible)
+          break
+        case 'nex:openPanel': {
+          const merged = mergeConfig(DEFAULT_CONFIG, d.config)
+          baseline.current = merged
+          setConfig(merged)
+          setUpload({ busy: false, ok: false, message: '' })
+          setEditMode(false)
+          setPanelOpen(true)
+          break
+        }
+        case 'nex:closePanel':
+          setPanelOpen(false)
+          setEditMode(false)
+          break
+        case 'nex:uploadResult':
+          if (d.ok && d.url) {
+            setConfig((c) => ({ ...c, logoUrl: d.url, showLogo: true }))
+            setUpload({ busy: false, ok: true, message: 'Uploaded — remember to Save' })
+          } else {
+            setUpload({ busy: false, ok: false, message: d.message || 'Upload failed' })
+          }
+          break
+        default:
+          break
+      }
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+
+  // ---- ESC closes panel / cancels drag ----
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (editMode) cancelDrag()
+      else if (panelOpen) closePanel(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  // ---- Panel actions ----
+  const closePanel = (revert) => {
+    if (revert) setConfig(baseline.current)
+    setPanelOpen(false)
+    setEditMode(false)
+    nui('nex:closePanel')
+  }
+
+  const saveConfig = () => {
+    baseline.current = config
+    nui('nex:saveConfig', { config })
+    setPanelOpen(false)
+    setEditMode(false)
+    nui('nex:closePanel')
+  }
+
+  const resetDefaults = () => setConfig(DEFAULT_CONFIG)
+
+  const uploadLogo = (payload) => {
+    setUpload({ busy: true, ok: false, message: '' })
+    nui('nex:uploadLogo', payload)
+  }
+
+  // ---- Drag mode ----
+  const enterDrag = () => {
+    setPanelOpen(false)
+    setEditMode(true)
+  }
+  const dragBaseline = useRef(null)
+  useEffect(() => {
+    if (editMode) dragBaseline.current = { xPct: config.xPct, yPct: config.yPct }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editMode])
+
+  const onDragMove = (xPct, yPct) => patch({ xPct, yPct })
+  const saveDrag = () => {
+    setEditMode(false)
+    setPanelOpen(true)
+  }
+  const cancelDrag = () => {
+    if (dragBaseline.current) patch(dragBaseline.current)
+    setEditMode(false)
+    setPanelOpen(true)
+  }
+
+  const showWatermark = editMode || panelOpen || (visible && config.enabled)
+
+  return (
+    <div className="relative h-full w-full">
+      {showWatermark && (
+        <Watermark
+          config={config}
+          editMode={editMode}
+          onMove={onDragMove}
+          onMoveEnd={() => {}}
+        />
+      )}
+
+      {editMode && <DragToolbar onSave={saveDrag} onCancel={cancelDrag} />}
+
+      {panelOpen && (
+        <AdminPanel
+          config={config}
+          set={patch}
+          onSave={saveConfig}
+          onReset={resetDefaults}
+          onClose={() => closePanel(true)}
+          onEnterDrag={enterDrag}
+          onUploadLogo={uploadLogo}
+          upload={upload}
+        />
+      )}
+    </div>
+  )
+}

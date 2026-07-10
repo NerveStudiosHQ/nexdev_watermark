@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "text": "NEX",
+  "subText": "nex_watermark",
+  "showText": true,
+  "showLogo": false,
+  "logoUrl": "",
+  "showClock": true,
+  "showFps": true,
+  "xPct": 91,
+  "yPct": 12,
+  "scale": 1,
+  "opacity": 0.92,
+  "accent": "#7c3aed",
+  "accent2": "#22d3ee",
+  "rounded": 20,
+  "blink": false,
+  "txHideDuration": 12000
+}

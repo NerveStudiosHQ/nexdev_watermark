@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* NUI overlay must be fully transparent so the game shows through. */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Custom slim scrollbar for the admin panel. */
+.nex-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.nex-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nex-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+@keyframes nexBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.nex-blink {
+  animation: nexBlink 1.4s ease-in-out infinite;
+}
