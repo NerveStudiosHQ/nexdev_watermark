@@ -20,6 +20,13 @@ export default function App() {
 
   const patch = useCallback((p) => setConfig((c) => clampConfig({ ...c, ...p })), [])
 
+  // ---- Dev preview: open the panel in a plain browser so the UI is visible ----
+  useEffect(() => {
+    if (!isBrowser) return
+    baseline.current = DEFAULT_CONFIG
+    setPanelOpen(true)
+  }, [])
+
   // ---- Messages from the Lua client ----
   useEffect(() => {
     const onMessage = (e) => {
