@@ -10,6 +10,7 @@ export default function App() {
   const [visible, setVisible] = useState(isBrowser) // preview visible in browser
   const [panelOpen, setPanelOpen] = useState(false)
   const [editMode, setEditMode] = useState(false)
+  const [moving, setMoving] = useState(false) // watermark is being dragged right now
   const [upload, setUpload] = useState({ busy: false, ok: false, message: '' })
 
   // Baseline to restore when an admin cancels; and a guard so live server
@@ -55,7 +56,7 @@ export default function App() {
         case 'nex:uploadResult':
           if (d.ok && d.url) {
             setConfig((c) => ({ ...c, logoUrl: d.url, showLogo: true }))
-            setUpload({ busy: false, ok: true, message: 'Uploaded — remember to Save' })
+            setUpload({ busy: false, ok: true, message: 'Uploaded — remember to save' })
           } else {
             setUpload({ busy: false, ok: false, message: d.message || 'Upload failed' })
           }
@@ -110,6 +111,7 @@ export default function App() {
   const dragBaseline = useRef(null)
   useEffect(() => {
     if (editMode) dragBaseline.current = { xPct: config.xPct, yPct: config.yPct }
+    else setMoving(false) // never leave the toolbar dimmed after drag mode ends
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editMode])
 
@@ -127,17 +129,18 @@ export default function App() {
   const showWatermark = editMode || panelOpen || (visible && config.enabled)
 
   return (
-    <div className="relative h-full w-full">
-      {showWatermark && (
-        <Watermark
-          config={config}
-          editMode={editMode}
-          onMove={onDragMove}
-          onMoveEnd={() => {}}
-        />
-      )}
+    <div className={`relative h-full w-full ${isBrowser ? 'browser-bg' : ''}`}>
+      {/* Always mounted so visibility changes fade instead of popping */}
+      <Watermark
+        config={config}
+        shown={showWatermark}
+        editMode={editMode}
+        onMove={onDragMove}
+        onMoveEnd={() => {}}
+        onDragState={setMoving}
+      />
 
-      {editMode && <DragToolbar onSave={saveDrag} onCancel={cancelDrag} />}
+      {editMode && <DragToolbar onSave={saveDrag} onCancel={cancelDrag} dimmed={moving} />}
 
       {panelOpen && (
         <AdminPanel

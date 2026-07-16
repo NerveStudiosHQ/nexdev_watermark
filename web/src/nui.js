@@ -21,8 +21,3 @@ export async function nui(name, data = {}) {
     return {}
   }
 }
-
-// Absolute URL to a file bundled in the resource (e.g. the fallback logo).
-export function resFile(path) {
-  return `https://cfx-nui-${RESOURCE}/${path.replace(/^\/+/, '')}`
-}

@@ -3,15 +3,17 @@
 // viewport, which makes drag-to-move intuitive and resolution independent.
 export const DEFAULT_CONFIG = {
   enabled: true,
-  text: 'NEX',
+  // 'badge' = logo/monogram + text card; 'logo' = just the logo image
+  mode: 'logo',
+  text: 'Nex',
   subText: 'nex_watermark',
   showText: true,
   showLogo: false,
-  logoUrl: '',
-  showClock: true,
-  showFps: true,
-  xPct: 91,
-  yPct: 12,
+  logoUrl: 'https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/ZEX-dev-banner-1000x1000-removebg-preview.png',
+  // Rendered height (px) of the image in logo-only mode; width keeps aspect.
+  logoSize: 256,
+  xPct: 13.33333333333333,
+  yPct: 14.81481481481481,
   scale: 1,
   opacity: 0.92,
   accent: '#7c3aed',
@@ -28,6 +30,8 @@ export function mergeConfig(base, patch) {
 
 export function clampConfig(c) {
   const out = { ...c }
+  out.mode = out.mode === 'logo' ? 'logo' : 'badge'
+  out.logoSize = Math.min(512, Math.max(16, Number(out.logoSize) || DEFAULT_CONFIG.logoSize))
   out.xPct = Math.min(99, Math.max(1, Number(out.xPct) || DEFAULT_CONFIG.xPct))
   out.yPct = Math.min(99, Math.max(1, Number(out.yPct) || DEFAULT_CONFIG.yPct))
   out.scale = Math.min(2.5, Math.max(0.4, Number(out.scale) || 1))

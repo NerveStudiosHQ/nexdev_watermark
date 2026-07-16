@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 
 // NUI is served from the resource http root, so use relative asset paths.
 // Output goes to web/build, which the fxmanifest references.
+// Build target chrome103 keeps output compatible with FiveM's CEF build.
 // CEF (FiveM NUI) can fail to load ES modules that carry the `crossorigin`
 // attribute, so strip it from the emitted <script>/<link> tags.
 const stripCrossorigin = {
@@ -12,9 +12,11 @@ const stripCrossorigin = {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), stripCrossorigin],
+  plugins: [react(), stripCrossorigin],
   base: './',
   build: {
+    target: 'chrome103',
+    cssTarget: 'chrome103',
     outDir: 'build',
     emptyOutDir: true,
     assetsDir: 'assets',

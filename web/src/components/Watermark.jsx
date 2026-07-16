@@ -1,57 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
-import { resFile } from '../nui.js'
-
-// Live FPS readout using rAF frame deltas.
-function useFps(active) {
-  const [fps, setFps] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    let raf
-    let frames = 0
-    let last = performance.now()
-    const loop = (now) => {
-      frames++
-      if (now - last >= 500) {
-        setFps(Math.round((frames * 1000) / (now - last)))
-        frames = 0
-        last = now
-      }
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [active])
-  return fps
-}
-
-function useClock(active) {
-  const [time, setTime] = useState('')
-  useEffect(() => {
-    if (!active) return
-    const tick = () =>
-      setTime(
-        new Date().toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        }),
-      )
-    tick()
-    const id = setInterval(tick, 1000)
-    return () => clearInterval(id)
-  }, [active])
-  return time
-}
+import { useEffect, useRef } from 'react'
 
 /**
- * The on-screen watermark. When `editMode` is true it becomes draggable and
- * calls onMove(xPct, yPct) as the admin drags it around.
+ * The on-screen watermark. Two display modes:
+ * - badge: logo/monogram + text inside the dark card
+ * - logo:  just the logo image at a fixed height (width keeps its aspect ratio)
+ * When `editMode` is true it becomes draggable and calls onMove(xPct, yPct)
+ * as the admin drags it around.
  */
-export default function Watermark({ config, editMode, onMove, onMoveEnd }) {
+export default function Watermark({ config, shown = true, editMode, onMove, onMoveEnd, onDragState }) {
   const ref = useRef(null)
   const dragging = useRef(false)
-  const fps = useFps(config.showFps)
-  const clock = useClock(config.showClock)
 
   useEffect(() => {
     if (!editMode) return
@@ -65,6 +23,7 @@ export default function Watermark({ config, editMode, onMove, onMoveEnd }) {
     const up = () => {
       if (!dragging.current) return
       dragging.current = false
+      onDragState?.(false)
       onMoveEnd?.()
     }
     window.addEventListener('mousemove', move)
@@ -73,90 +32,135 @@ export default function Watermark({ config, editMode, onMove, onMoveEnd }) {
       window.removeEventListener('mousemove', move)
       window.removeEventListener('mouseup', up)
     }
-  }, [editMode, onMove, onMoveEnd])
+  }, [editMode, onMove, onMoveEnd, onDragState])
 
   const startDrag = (e) => {
     if (!editMode) return
     e.preventDefault()
     dragging.current = true
+    onDragState?.(true)
   }
 
+  const logoOnly = config.mode === 'logo'
+  const logoSrc = config.logoUrl
   const accentGrad = `linear-gradient(135deg, ${config.accent} 0%, ${config.accent2} 100%)`
+  // Inner tile rounding follows the card rounding so square stays square.
+  const tileRadius = Math.min(12, 4 + config.rounded * 0.4)
 
   return (
     <div
       ref={ref}
       onMouseDown={startDrag}
       className={[
-        'absolute flex items-center gap-2.5 px-3.5 py-2.5 backdrop-blur-md',
-        'border border-white/10 shadow-2xl text-white',
-        editMode ? 'cursor-grab ring-2 ring-cyan-400/70' : 'pointer-events-none',
-        config.blink && !editMode ? 'nex-blink' : '',
+        // z-50 keeps the watermark above the admin panel while editing —
+        // it stays click-through, so it never blocks the controls beneath.
+        'absolute z-50',
+        editMode ? 'cursor-grab ring-2 ring-white/70' : 'pointer-events-none',
+        // Blink pauses while hidden so the opacity fade is not overridden.
+        config.blink && !editMode && shown ? 'nex-blink' : '',
       ].join(' ')}
       style={{
         left: `${config.xPct}%`,
         top: `${config.yPct}%`,
-        transform: `translate(-50%, -50%) scale(${config.scale})`,
+        // Logo-only sizes via logoSize, so the badge scale does not apply.
+        transform: logoOnly
+          ? 'translate(-50%, -50%)'
+          : `translate(-50%, -50%) scale(${config.scale})`,
         transformOrigin: 'center',
-        opacity: config.opacity,
+        opacity: shown ? config.opacity : 0,
+        transition: 'opacity 400ms ease',
         borderRadius: `${config.rounded}px`,
-        background:
-          'linear-gradient(180deg, rgba(15,17,26,0.82) 0%, rgba(10,11,18,0.88) 100%)',
-        boxShadow: `0 8px 30px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04) inset`,
       }}
     >
-      {/* Accent glyph / logo (falls back to the bundled logo when no URL is set) */}
-      {config.showLogo ? (
-        <img
-          src={config.logoUrl || resFile('img/logo.png')}
-          alt=""
-          draggable={false}
-          className="h-9 w-9 rounded-lg object-cover"
-          style={{ boxShadow: `0 0 14px ${config.accent}55` }}
-        />
-      ) : (
-        <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-black tracking-tighter"
-          style={{ background: accentGrad, boxShadow: `0 0 14px ${config.accent}55` }}
-        >
-          {(config.text || 'N').slice(0, 2).toUpperCase()}
-        </div>
-      )}
-
-      {/* Text block */}
-      {config.showText && (
-        <div className="flex flex-col leading-tight">
-          <span
-            className="text-[13px] font-extrabold tracking-wide"
+      {logoOnly ? (
+        /* Bare image — no card, border, or shadow, like a broadcast watermark.
+           Falls back to the monogram tile until a logo URL is set. */
+        logoSrc ? (
+          <img
+            src={logoSrc}
+            alt=""
+            draggable={false}
+            className="nex-fade-in block max-w-none"
             style={{
-              backgroundImage: accentGrad,
-              WebkitBackgroundClip: 'text',
-              backgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
+              height: `${config.logoSize}px`,
+              width: 'auto',
+              borderRadius: `${config.rounded}px`,
+            }}
+          />
+        ) : (
+          <div
+            className="nex-fade-in flex items-center justify-center font-bold text-white"
+            style={{
+              height: `${config.logoSize}px`,
+              width: `${config.logoSize}px`,
+              fontSize: `${Math.round(config.logoSize * 0.34)}px`,
+              borderRadius: `${config.rounded}px`,
+              background: accentGrad,
             }}
           >
-            {config.text || 'NEX'}
-          </span>
-          {config.subText ? (
-            <span className="text-[10px] font-medium text-slate-300/80">
-              {config.subText}
-            </span>
-          ) : null}
-        </div>
-      )}
+            {(config.text || 'N').slice(0, 2)}
+          </div>
+        )
+      ) : (
+        <div
+          className={`nex-fade-in relative flex items-center gap-3 overflow-hidden border border-white/[0.08] text-white p-2.5 ${
+            config.showText ? 'pr-[18px]' : ''
+          }`}
+          style={{
+            borderRadius: `${config.rounded}px`,
+            // No backdrop-filter — FiveM CEF renders it as an opaque black box.
+            background:
+              'linear-gradient(160deg, rgba(22,22,27,0.94) 0%, rgba(10,10,12,0.96) 60%, rgba(14,14,17,0.94) 100%)',
+            boxShadow: `0 12px 40px rgba(0,0,0,0.55), 0 4px 24px ${config.accent}30, inset 0 1px 0 rgba(255,255,255,0.06)`,
+          }}
+        >
+          {/* Soft sheen across the top of the card */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: 'linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 45%)',
+            }}
+          />
 
-      {/* Live readouts */}
-      {(config.showClock || config.showFps) && (
-        <div className="ml-1 flex flex-col items-end gap-0.5 border-l border-white/10 pl-2.5 leading-none">
-          {config.showClock && (
-            <span className="font-mono text-[11px] font-semibold text-slate-100 tabular-nums">
-              {clock}
-            </span>
+          {/* Logo keeps its aspect ratio — 40px tall, wide logos grow up to
+              160px instead of being cropped into a square. Falls back to the
+              monogram tile when no URL is set. */}
+          {config.showLogo && logoSrc ? (
+            <img
+              src={logoSrc}
+              alt=""
+              draggable={false}
+              className="relative h-10 w-auto max-w-[160px] flex-shrink-0 object-contain"
+              style={{ borderRadius: `${tileRadius}px` }}
+            />
+          ) : (
+            <div
+              className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center text-[15px] font-bold"
+              style={{
+                borderRadius: `${tileRadius}px`,
+                background: accentGrad,
+                boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -8px 14px rgba(0,0,0,0.22), 0 4px 14px ${config.accent}45`,
+              }}
+            >
+              {(config.text || 'N').slice(0, 2)}
+            </div>
           )}
-          {config.showFps && (
-            <span className="font-mono text-[10px] font-medium text-emerald-300/90 tabular-nums">
-              {fps} FPS
-            </span>
+
+          {/* Text block */}
+          {config.showText && (
+            <div className="relative flex flex-col justify-center leading-tight min-w-0">
+              <span className="text-[14px] font-semibold text-white">{config.text || 'Nex'}</span>
+              {config.subText ? (
+                <span className="mt-[3px] flex items-center gap-1.5 text-[11px] font-medium text-white/50">
+                  <span
+                    className="h-[5px] w-[5px] rounded-full flex-shrink-0"
+                    style={{ background: accentGrad, boxShadow: `0 0 6px ${config.accent}80` }}
+                  />
+                  {config.subText}
+                </span>
+              ) : null}
+            </div>
           )}
         </div>
       )}
