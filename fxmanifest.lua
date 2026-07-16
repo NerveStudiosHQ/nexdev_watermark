@@ -12,7 +12,10 @@ shared_scripts {
     "lua/config.lua"
 }
 client_script "lua/client.lua"
-server_script "lua/server.lua"
+server_scripts {
+    "lua/server.lua",
+    "lua/version_check.lua"
+}
 
 escrow_ignore {
     "lua/config.lua",
