@@ -47,7 +47,9 @@ function detectBanner() {
 function parseSections(body) {
   const out = { added: '', changed: '', fixed: '', notes: '', files: '' };
   const buf = { added: [], changed: [], fixed: [], notes: [], files: [] };
-  let cur = null;
+  // Body text before any recognized heading renders as Notes, so plain-prose
+  // release notes never disappear from the announcement.
+  let cur = 'notes';
   for (const line of body.split(/\r?\n/)) {
     const h = line.match(/^#{1,3}\s+(.+?)\s*$/);
     if (h) {

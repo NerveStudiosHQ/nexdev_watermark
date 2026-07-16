@@ -8,16 +8,20 @@ project adheres to [Semantic Versioning](https://semver.org/).
 > How releases work: bump `version` in `fxmanifest.lua`, add a matching
 > `## vX.Y.Z` section at the top of this file, then push to `main`. The release
 > workflow tags the version, pulls these notes via `detect-version-bump.mjs`
-> (`curatedNotes()`), and posts them to Discord. With no matching section it falls
-> back to auto-generated notes parsed from commit messages.
+> (`curatedNotes()`), and posts them to Discord. Use `### Added`, `### Changed`,
+> `### Fixed` and `### Notes` headings inside each entry — the Discord embed is
+> built from those sections.
 
 ## v1.0.0
 
-Baseline changelog entry for the current shipped release.
-On-screen server watermark with an in-game admin editor — two display modes
-(badge with text or logo only), drag-to-move positioning, live preview,
-server-wide sync, and auto-hide for the pause menu, ox_inventory and txAdmin
-announcements.
+### Added
+- Two display modes: badge with logo and text, or logo only with pixel-perfect sizing
+- In-game admin editor with tabbed sections, live preview and drag-to-move positioning
+- Server-wide config sync with permission-gated saves
+- Logo uploads hosted through FiveManage
+- Auto-hide with fade for the pause menu, ox_inventory and txAdmin announcements and direct messages
+- Configurable command, permission and auto-hide behavior in `lua/config.lua`
+- Update notifier against the NEX versions manifest
 
-_Curated, per-version notes are tracked here from this release onward — add a new
-`## vX.Y.Z` section above this one on each version bump._
+### Notes
+First public release.
