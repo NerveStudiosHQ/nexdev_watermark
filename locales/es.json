@@ -1,0 +1,84 @@
+{
+  "notify": {
+    "title": "Marca de agua",
+    "no_permission_manage": "No tienes permiso para administrar la marca de agua.",
+    "no_permission_edit": "No tienes permiso para editar la marca de agua.",
+    "no_permission_upload": "No tienes permiso para subir un logo.",
+    "saved": "Configuración guardada y sincronizada con todos los jugadores.",
+    "usage": "Uso: /%s show | hide | reset",
+    "enabled": "Marca de agua activada.",
+    "hidden": "Marca de agua oculta.",
+    "reset": "Marca de agua restablecida a los valores predeterminados."
+  },
+  "upload": {
+    "missing_key": "Falta la clave de FiveManage (configura nex_fivemanage_key)",
+    "empty": "Datos de imagen vacíos",
+    "too_large": "Imagen demasiado grande (máx. 8MB)",
+    "unexpected": "Respuesta inesperada de FiveManage",
+    "http_error": "Error de FiveManage (%s)"
+  },
+  "ui": {
+    "title": "Editor de marca de agua",
+    "tabs": {
+      "general": "General",
+      "display": "Pantalla",
+      "logo": "Logo",
+      "style": "Estilo",
+      "position": "Posición"
+    },
+    "general": {
+      "enabled": "Activada",
+      "enabled_hint": "Muestra la marca de agua a todos",
+      "blink": "Parpadeo",
+      "blink_hint": "Pulso lento para llamar menos la atención",
+      "dm_hide": "Ocultar en mensajes directos",
+      "dm_hide_hint": "Los anuncios se ocultan automáticamente"
+    },
+    "display": {
+      "badge": "Logo con texto",
+      "logo_only": "Solo logo",
+      "desc_badge": "Muestra la tarjeta con tu logo o monograma junto al texto.",
+      "desc_logo": "Solo se muestra la imagen del logo, con el tamaño definido en la pestaña Logo.",
+      "show_text": "Mostrar texto",
+      "text_title": "Título",
+      "text_subtitle": "Subtítulo",
+      "show_logo": "Mostrar logo",
+      "show_logo_hint": "Usa una imagen en lugar del monograma"
+    },
+    "logo": {
+      "url": "URL del logo",
+      "upload": "Subir imagen",
+      "upload_hint": "Alojado vía FiveManage",
+      "choose_file": "Elegir archivo",
+      "uploading": "Subiendo…",
+      "size": "Tamaño del logo",
+      "size_hint": "Altura en píxeles, el ancho mantiene la proporción",
+      "uploaded": "Subido — recuerda guardar",
+      "upload_failed": "Error al subir"
+    },
+    "style": {
+      "scale": "Escala",
+      "opacity": "Opacidad",
+      "radius": "Radio de esquinas",
+      "accent": "Acento",
+      "accent_hint": "Define el mosaico, el brillo y los detalles",
+      "accent2": "Segundo acento"
+    },
+    "position": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical",
+      "move": "Mover en pantalla",
+      "move_hint": "Arrastra la marca de agua con el ratón",
+      "drag_mode": "Modo arrastre"
+    },
+    "footer": {
+      "reset": "Restablecer valores",
+      "save": "Guardar cambios"
+    },
+    "toolbar": {
+      "text": "Arrastra la marca de agua para reposicionarla",
+      "cancel": "Cancelar",
+      "save": "Guardar posición"
+    }
+  }
+}

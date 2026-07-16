@@ -21,6 +21,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 - Logo uploads hosted through FiveManage
 - Auto-hide with fade for the pause menu, ox_inventory and txAdmin announcements and direct messages
 - Configurable command, permission and auto-hide behavior in `lua/config.lua`
+- JSON locales for every notification and editor label (`locales/`, English and Spanish included)
 - Update notifier against the NEX versions manifest
 
 ### Notes

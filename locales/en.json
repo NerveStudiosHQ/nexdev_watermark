@@ -1,0 +1,84 @@
+{
+  "notify": {
+    "title": "Watermark",
+    "no_permission_manage": "You do not have permission to manage the watermark.",
+    "no_permission_edit": "You do not have permission to edit the watermark.",
+    "no_permission_upload": "You do not have permission to upload a logo.",
+    "saved": "Settings saved and synced to every player.",
+    "usage": "Usage: /%s show | hide | reset",
+    "enabled": "Watermark enabled.",
+    "hidden": "Watermark hidden.",
+    "reset": "Watermark reset to defaults."
+  },
+  "upload": {
+    "missing_key": "FiveManage key missing (set nex_fivemanage_key)",
+    "empty": "Empty image data",
+    "too_large": "Image too large (max 8MB)",
+    "unexpected": "Unexpected FiveManage response",
+    "http_error": "FiveManage error (%s)"
+  },
+  "ui": {
+    "title": "Watermark Editor",
+    "tabs": {
+      "general": "General",
+      "display": "Display",
+      "logo": "Logo",
+      "style": "Style",
+      "position": "Position"
+    },
+    "general": {
+      "enabled": "Enabled",
+      "enabled_hint": "Show the watermark for everyone",
+      "blink": "Blink",
+      "blink_hint": "Slow pulse to draw less attention",
+      "dm_hide": "Hide on direct messages",
+      "dm_hide_hint": "Announcements hide automatically"
+    },
+    "display": {
+      "badge": "Logo with text",
+      "logo_only": "Logo only",
+      "desc_badge": "Shows the badge card with your logo or monogram next to the text.",
+      "desc_logo": "Only the logo image is shown, at the size set in the Logo tab.",
+      "show_text": "Show text",
+      "text_title": "Title",
+      "text_subtitle": "Subtitle",
+      "show_logo": "Show logo",
+      "show_logo_hint": "Use an image instead of the monogram"
+    },
+    "logo": {
+      "url": "Logo URL",
+      "upload": "Upload image",
+      "upload_hint": "Hosted via FiveManage",
+      "choose_file": "Choose file",
+      "uploading": "Uploading…",
+      "size": "Logo size",
+      "size_hint": "Height in pixels, width keeps the aspect ratio",
+      "uploaded": "Uploaded — remember to save",
+      "upload_failed": "Upload failed"
+    },
+    "style": {
+      "scale": "Scale",
+      "opacity": "Opacity",
+      "radius": "Corner radius",
+      "accent": "Accent",
+      "accent_hint": "Drives the tile, glow and panel details",
+      "accent2": "Second accent"
+    },
+    "position": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical",
+      "move": "Move on screen",
+      "move_hint": "Drag the watermark anywhere with your mouse",
+      "drag_mode": "Drag mode"
+    },
+    "footer": {
+      "reset": "Reset defaults",
+      "save": "Save changes"
+    },
+    "toolbar": {
+      "text": "Drag the watermark to reposition",
+      "cancel": "Cancel",
+      "save": "Save position"
+    }
+  }
+}

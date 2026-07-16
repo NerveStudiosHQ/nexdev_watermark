@@ -130,7 +130,7 @@ end
 
 local function notify(src, description, ntype)
     TriggerClientEvent('ox_lib:notify', src, {
-        title = 'Watermark',
+        title = L('notify.title'),
         description = description,
         type = ntype or 'inform',
     })
@@ -174,7 +174,7 @@ end)
 
 lib.callback.register('nex_watermark:saveConfig', function(source, patch)
     if not isAllowed(source) then
-        notify(source, 'You do not have permission to edit the watermark.', 'error')
+        notify(source, L('notify.no_permission_edit'), 'error')
         return false
     end
     config = sanitize(config, patch)
@@ -185,20 +185,20 @@ end)
 
 lib.callback.register('nex_watermark:uploadLogo', function(source, payload)
     if not isAllowed(source) then
-        return { ok = false, message = 'You do not have permission to upload a logo.' }
+        return { ok = false, message = L('notify.no_permission_upload') }
     end
 
     local key = GetConvar('nex_fivemanage_key', '')
     if key == '' then
-        return { ok = false, message = 'FiveManage key missing (set nex_fivemanage_key)' }
+        return { ok = false, message = L('upload.missing_key') }
     end
 
     local binary = b64decode(payload and payload.base64)
     if #binary == 0 then
-        return { ok = false, message = 'Empty image data' }
+        return { ok = false, message = L('upload.empty') }
     end
     if #binary > 8 * 1024 * 1024 then
-        return { ok = false, message = 'Image too large (max 8MB)' }
+        return { ok = false, message = L('upload.too_large') }
     end
 
     local url = GetConvar('nex_fivemanage_url', 'https://api.fivemanage.com/api/image')
@@ -227,9 +227,9 @@ lib.callback.register('nex_watermark:uploadLogo', function(source, payload)
         if link then
             return { ok = true, url = link, message = 'ok' }
         end
-        return { ok = false, message = 'Unexpected FiveManage response' }
+        return { ok = false, message = L('upload.unexpected') }
     end
-    return { ok = false, message = ('FiveManage error (%s)'):format(tostring(res.status)) }
+    return { ok = false, message = L('upload.http_error', tostring(res.status)) }
 end)
 
 -- ---------------------------------------------------------------------------
@@ -247,7 +247,7 @@ lib.addCommand(COMMAND, {
     },
 }, function(source, args)
     if not isAllowed(source) then
-        notify(source, 'You do not have permission to manage the watermark.', 'error')
+        notify(source, L('notify.no_permission_manage'), 'error')
         return
     end
 
@@ -272,7 +272,7 @@ lib.addCommand(COMMAND, {
         if source == 0 then
             lib.print.warn(('usage: %s show|hide|reset'):format(COMMAND))
         else
-            notify(source, ('Usage: /%s show | hide | reset'):format(COMMAND), 'error')
+            notify(source, L('notify.usage', COMMAND), 'error')
         end
         return
     end
@@ -282,8 +282,8 @@ lib.addCommand(COMMAND, {
     if source == 0 then
         lib.print.info(('config updated: %s'):format(action))
     else
-        notify(source, ('Watermark %s.'):format(
-            action == 'show' and 'enabled' or action == 'hide' and 'hidden' or 'reset to defaults'
+        notify(source, L(
+            action == 'show' and 'notify.enabled' or action == 'hide' and 'notify.hidden' or 'notify.reset'
         ), 'success')
     end
 end)

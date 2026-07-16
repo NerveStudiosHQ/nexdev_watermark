@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createT } from '../locale.js'
 import {
   Icon,
   Card,
@@ -32,11 +33,11 @@ function readFile(file) {
 }
 
 const TABS = [
-  { id: 'general', label: 'General', icon: 'sliders' },
-  { id: 'display', label: 'Display', icon: 'badge' },
-  { id: 'logo', label: 'Logo', icon: 'image' },
-  { id: 'style', label: 'Style', icon: 'sparkle' },
-  { id: 'position', label: 'Position', icon: 'move' },
+  { id: 'general', icon: 'sliders' },
+  { id: 'display', icon: 'badge' },
+  { id: 'logo', icon: 'image' },
+  { id: 'style', icon: 'sparkle' },
+  { id: 'position', icon: 'move' },
 ]
 
 /* Mantine NavLink: flat row, raised neutral background when active. */
@@ -56,6 +57,7 @@ function TabItem({ icon, label, active, onClick }) {
 
 export default function AdminPanel({
   config,
+  t = createT(null),
   set,
   onSave,
   onReset,
@@ -163,7 +165,7 @@ export default function AdminPanel({
               draggable={false}
               className="h-12 w-12 object-contain -ml-2"
             />
-            <span className="text-[14px] font-semibold text-white whitespace-nowrap">Watermark Editor</span>
+            <span className="text-[14px] font-semibold text-white whitespace-nowrap">{t('title')}</span>
           </div>
           <div
             onClick={onClose}
@@ -178,13 +180,13 @@ export default function AdminPanel({
           {/* Sidebar */}
           <div className="relative w-[212px] flex-shrink-0 flex flex-col border-r border-[#2c2e33] bg-[#141517] p-3">
             <div className="flex flex-col gap-1">
-              {TABS.map((t) => (
+              {TABS.map((tab) => (
                 <TabItem
-                  key={t.id}
-                  icon={t.icon}
-                  label={t.label}
-                  active={activeTab === t.id}
-                  onClick={() => switchTab(t.id)}
+                  key={tab.id}
+                  icon={tab.icon}
+                  label={t(`tabs.${tab.id}`)}
+                  active={activeTab === tab.id}
+                  onClick={() => switchTab(tab.id)}
                 />
               ))}
             </div>
@@ -199,13 +201,13 @@ export default function AdminPanel({
           >
             {shownTab === 'general' && (
               <Card>
-                <Row label="Enabled" hint="Show the watermark for everyone">
+                <Row label={t('general.enabled')} hint={t('general.enabled_hint')}>
                   <Toggle checked={config.enabled} onChange={(v) => set({ enabled: v })} />
                 </Row>
-                <Row label="Blink" hint="Slow pulse to draw less attention">
+                <Row label={t('general.blink')} hint={t('general.blink_hint')}>
                   <Toggle checked={config.blink} onChange={(v) => set({ blink: v })} />
                 </Row>
-                <Row label="Hide on direct messages" hint="Announcements hide automatically">
+                <Row label={t('general.dm_hide')} hint={t('general.dm_hide_hint')}>
                   <Slider
                     value={config.txHideDuration}
                     min={1000}
@@ -225,8 +227,8 @@ export default function AdminPanel({
                   value={config.mode || 'badge'}
                   onChange={changeMode}
                   options={[
-                    { value: 'badge', label: 'Logo with text' },
-                    { value: 'logo', label: 'Logo only' },
+                    { value: 'badge', label: t('display.badge') },
+                    { value: 'logo', label: t('display.logo_only') },
                   ]}
                 />
                 <div
@@ -235,25 +237,25 @@ export default function AdminPanel({
                 >
                   <p className="px-1 text-[12px] leading-relaxed text-[#909296]">
                     {shownMode === 'logo'
-                      ? 'Only the logo image is shown, at the size set in the Logo tab.'
-                      : 'Shows the badge card with your logo or monogram next to the text.'}
+                      ? t('display.desc_logo')
+                      : t('display.desc_badge')}
                   </p>
                   {shownMode !== 'logo' && (
                     <Card>
-                      <Row label="Show text">
+                      <Row label={t('display.show_text')}>
                         <Toggle checked={config.showText} onChange={(v) => set({ showText: v })} />
                       </Row>
-                      <Row label="Title">
+                      <Row label={t('display.text_title')}>
                         <TextField value={config.text} onChange={(v) => set({ text: v })} placeholder="Nex" />
                       </Row>
-                      <Row label="Subtitle">
+                      <Row label={t('display.text_subtitle')}>
                         <TextField
                           value={config.subText}
                           onChange={(v) => set({ subText: v })}
                           placeholder="nex_watermark"
                         />
                       </Row>
-                      <Row label="Show logo" hint="Use an image instead of the monogram">
+                      <Row label={t('display.show_logo')} hint={t('display.show_logo_hint')}>
                         <Toggle checked={config.showLogo} onChange={(v) => set({ showLogo: v })} />
                       </Row>
                     </Card>
@@ -264,22 +266,22 @@ export default function AdminPanel({
 
             {shownTab === 'logo' && (
               <Card>
-                <Row label="Logo URL">
+                <Row label={t('logo.url')}>
                   <TextField
                     value={config.logoUrl}
                     onChange={(v) => set({ logoUrl: v })}
                     placeholder="https://…"
                   />
                 </Row>
-                <Row label="Upload image" hint="Hosted via FiveManage">
+                <Row label={t('logo.upload')} hint={t('logo.upload_hint')}>
                   <input ref={fileRef} type="file" accept="image/*" onChange={pickFile} className="hidden" />
                   <OutlineButton small disabled={upload.busy} onClick={() => fileRef.current?.click()}>
                     <Icon name="upload" className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    {upload.busy ? 'Uploading…' : 'Choose file'}
+                    {upload.busy ? t('logo.uploading') : t('logo.choose_file')}
                   </OutlineButton>
                 </Row>
                 {logoOnly && (
-                  <Row label="Logo size" hint="Height in pixels, width keeps the aspect ratio">
+                  <Row label={t('logo.size')} hint={t('logo.size_hint')}>
                     <Slider
                       value={config.logoSize}
                       min={32}
@@ -307,7 +309,7 @@ export default function AdminPanel({
               <>
                 <Card>
                   {!logoOnly && (
-                    <Row label="Scale">
+                    <Row label={t('style.scale')}>
                       <Slider
                         value={config.scale}
                         min={0.4}
@@ -319,7 +321,7 @@ export default function AdminPanel({
                       />
                     </Row>
                   )}
-                  <Row label="Opacity">
+                  <Row label={t('style.opacity')}>
                     <Slider
                       value={config.opacity}
                       min={0.1}
@@ -330,7 +332,7 @@ export default function AdminPanel({
                       format={(v) => `${Math.round(v * 100)}%`}
                     />
                   </Row>
-                  <Row label="Corner radius">
+                  <Row label={t('style.radius')}>
                     <Slider
                       value={config.rounded}
                       min={0}
@@ -344,10 +346,10 @@ export default function AdminPanel({
                 </Card>
                 {!logoOnly && (
                   <Card>
-                    <Row label="Accent" hint="Drives the tile, glow and panel details">
+                    <Row label={t('style.accent')} hint={t('style.accent_hint')}>
                       <ColorField value={config.accent} onChange={(v) => set({ accent: v })} />
                     </Row>
-                    <Row label="Second accent">
+                    <Row label={t('style.accent2')}>
                       <ColorField value={config.accent2} onChange={(v) => set({ accent2: v })} />
                     </Row>
                   </Card>
@@ -358,7 +360,7 @@ export default function AdminPanel({
             {shownTab === 'position' && (
               <>
                 <Card>
-                  <Row label="Horizontal">
+                  <Row label={t('position.horizontal')}>
                     <Slider
                       value={config.xPct}
                       min={1}
@@ -369,7 +371,7 @@ export default function AdminPanel({
                       format={(v) => `${Math.round(v)}%`}
                     />
                   </Row>
-                  <Row label="Vertical">
+                  <Row label={t('position.vertical')}>
                     <Slider
                       value={config.yPct}
                       min={1}
@@ -382,10 +384,10 @@ export default function AdminPanel({
                   </Row>
                 </Card>
                 <Card>
-                  <Row label="Move on screen" hint="Drag the watermark anywhere with your mouse">
+                  <Row label={t('position.move')} hint={t('position.move_hint')}>
                     <OutlineButton small onClick={onEnterDrag}>
                       <Icon name="move" className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      Drag mode
+                      {t('position.drag_mode')}
                     </OutlineButton>
                   </Row>
                 </Card>
@@ -397,10 +399,10 @@ export default function AdminPanel({
             <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-[#2c2e33]">
               <OutlineButton onClick={onReset}>
                 <Icon name="reset" className="w-4 h-4" strokeWidth={1.75} />
-                Reset defaults
+                {t('footer.reset')}
               </OutlineButton>
               <PrimaryButton onClick={onSave}>
-                Save changes
+                {t('footer.save')}
               </PrimaryButton>
             </div>
           </div>

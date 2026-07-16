@@ -5,6 +5,11 @@
 
 Config = {}
 
+-- Language for every notification and editor label. Add a language by copying
+-- locales/en.json to locales/<code>.json, translating the values (keep the
+-- keys), and setting the code here. Missing keys fall back to English.
+Config.Locale = 'en'
+
 -- Chat command. Opens the editor in game; the console/RCON form supports
 -- "show", "hide" and "reset" (e.g. "nexwm hide").
 Config.Command = 'nexwm'

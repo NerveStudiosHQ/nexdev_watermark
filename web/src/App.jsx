@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DEFAULT_CONFIG, mergeConfig, clampConfig } from './config.js'
+import { createT } from './locale.js'
 import { nui, isBrowser } from './nui.js'
 import Watermark from './components/Watermark.jsx'
 import AdminPanel from './components/AdminPanel.jsx'
@@ -12,6 +13,12 @@ export default function App() {
   const [editMode, setEditMode] = useState(false)
   const [moving, setMoving] = useState(false) // watermark is being dragged right now
   const [upload, setUpload] = useState({ busy: false, ok: false, message: '' })
+
+  // Localized editor strings, shipped by the Lua client with nex:openPanel.
+  const [uiLocale, setUiLocale] = useState(null)
+  const t = useMemo(() => createT(uiLocale), [uiLocale])
+  const tRef = useRef(t)
+  tRef.current = t
 
   // Baseline to restore when an admin cancels; and a guard so live server
   // syncs don't clobber an admin mid-edit.
@@ -44,6 +51,7 @@ export default function App() {
           const merged = mergeConfig(DEFAULT_CONFIG, d.config)
           baseline.current = merged
           setConfig(merged)
+          if (d.locale) setUiLocale(d.locale)
           setUpload({ busy: false, ok: false, message: '' })
           setEditMode(false)
           setPanelOpen(true)
@@ -56,9 +64,9 @@ export default function App() {
         case 'nex:uploadResult':
           if (d.ok && d.url) {
             setConfig((c) => ({ ...c, logoUrl: d.url, showLogo: true }))
-            setUpload({ busy: false, ok: true, message: 'Uploaded — remember to save' })
+            setUpload({ busy: false, ok: true, message: tRef.current('logo.uploaded') })
           } else {
-            setUpload({ busy: false, ok: false, message: d.message || 'Upload failed' })
+            setUpload({ busy: false, ok: false, message: d.message || tRef.current('logo.upload_failed') })
           }
           break
         default:
@@ -140,11 +148,12 @@ export default function App() {
         onDragState={setMoving}
       />
 
-      {editMode && <DragToolbar onSave={saveDrag} onCancel={cancelDrag} dimmed={moving} />}
+      {editMode && <DragToolbar t={t} onSave={saveDrag} onCancel={cancelDrag} dimmed={moving} />}
 
       {panelOpen && (
         <AdminPanel
           config={config}
+          t={t}
           set={patch}
           onSave={saveConfig}
           onReset={resetDefaults}

@@ -42,6 +42,14 @@ Basic options live in `lua/config.lua` (restart the resource to apply):
 Everything visual (text, logo, colors, position, size) is managed in game
 with the editor and saved to `data/config.json` automatically.
 
+## Localization
+
+Every notification and editor label lives in `locales/<code>.json`
+(`en` and `es` ship out of the box). To add a language, copy
+`locales/en.json` to `locales/<code>.json`, translate the values (keep the
+keys), and set `Config.Locale = '<code>'` in `lua/config.lua`. Missing keys
+fall back to English.
+
 ## Usage
 
 - **`/nexwm`** (or your `Config.Command`) — opens the admin editor

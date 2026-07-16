@@ -140,7 +140,11 @@ end)
 
 RegisterNetEvent('nex_watermark:openPanel', function(cfg)
     SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'nex:openPanel', config = cfg or config })
+    SendNUIMessage({
+        action = 'nex:openPanel',
+        config = cfg or config,
+        locale = L('ui'), -- every editor label, localized (locales/<Config.Locale>.json)
+    })
 end)
 
 -- ---------------------------------------------------------------------------
@@ -159,8 +163,8 @@ RegisterNUICallback('nex:saveConfig', function(data, cb)
         local ok = lib.callback.await('nex_watermark:saveConfig', false, data.config or {})
         if ok then
             lib.notify({
-                title = 'Watermark',
-                description = 'Settings saved and synced to every player.',
+                title = L('notify.title'),
+                description = L('notify.saved'),
                 type = 'success',
             })
         end
@@ -179,7 +183,7 @@ RegisterNUICallback('nex:uploadLogo', function(data, cb)
             action = 'nex:uploadResult',
             ok = result and result.ok or false,
             url = result and result.url or nil,
-            message = result and result.message or 'Upload failed',
+            message = result and result.message or nil, -- UI falls back to its localized default
         })
     end)
 end)
