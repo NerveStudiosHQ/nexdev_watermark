@@ -1,42 +1,70 @@
 # nex_watermark
 
-> The resource folder **must be named `nex_watermark`** (exports and NUI
-> callbacks are namespaced to that name).
+On-screen server watermark with an in-game admin editor, drag-to-move
+positioning and server-wide sync.
+
+> The resource folder **must be named `nex_watermark`**.
+
+Requires [ox_lib](https://github.com/overextended/ox_lib).
 
 ## Install
 
 1. Put this folder in your `resources/` as `nex_watermark`.
-2. Add to your `server.cfg`:
+2. Add to your `server.cfg` (after `ensure ox_lib`):
    ```cfg
    ensure nex_watermark
-
-   # Who can edit the watermark (drag / config panel):
-   add_ace group.admin nex_watermark.manage allow
 
    # Optional: FiveManage logo upload (https://fivemanage.com)
    set nex_fivemanage_key "YOUR_FIVEMANAGE_API_TOKEN"
    # set nex_fivemanage_url "https://api.fivemanage.com/api/image"   # (default)
    # set nex_manage_ace "nex_watermark.manage"                        # (default)
+   # set nex_manage_group "group.admin"                               # (default)
    ```
-3. The prebuilt NUI is committed in `web/build`, so it works out of the box.
+3. That's it — the resource works out of the box.
+
+Members of `group.admin` can manage the watermark by default — the resource
+grants the `nex_watermark.manage` permission to `group.admin` on start. To
+manage the permission yourself instead, set `nex_manage_group "none"` and add
+`add_ace group.admin nex_watermark.manage allow` (or your own group) to your
+permissions config.
+
+## Configuration
+
+Basic options live in `config.lua` (restart the resource to apply):
+
+- `Config.Command` — the chat command (default `nexwm`).
+- `Config.ManageAce` — the permission required to edit the watermark.
+- `Config.ManageGroup` — group auto-granted the permission (`'none'` to disable).
+- `Config.HideInPauseMenu` / `Config.HideInInventory` — auto-hide toggles.
+- `Config.AnnouncementHide` — how long the watermark hides for txAdmin
+  announcements (scales with message length).
+
+Everything visual (text, logo, colors, position, size) is managed in game
+with the editor and saved to `config.json` automatically.
 
 ## Usage
 
-- **`/nexwm`** — opens the admin config panel (requires the ACE perm above).
-  - Edit text, logo, colors, scale, opacity, rounding, clock/FPS, blink.
+- **`/nexwm`** (or your `Config.Command`) — opens the admin editor
+  (requires the permission above).
+  - Two display modes: **Logo with text** (badge card) or **Logo only**
+    (just the image at a fixed pixel height, width keeps the aspect ratio).
+  - Edit text, logo, colors, scale, opacity, rounding, blink.
   - **Drag mode** — reposition the watermark by dragging it on screen.
-  - **Save & sync** — persists to `config.json` and pushes to every player.
-- **`nexwm show|hide|reset`** — server console / RCON command.
+  - **Save changes** — persists the config and pushes it to every player.
+- **`nexwm show|hide|reset`** — quick toggles from the server console / RCON,
+  or in game for players with the permission.
 
-Changes are **server-authoritative**: the server validates the ACE permission,
-sanitizes every field, saves to `config.json`, and broadcasts to all clients.
+Changes are **server-authoritative**: the server validates the permission,
+sanitizes every field, saves the config and broadcasts to all clients.
 
 ## Auto-hide
 
-The watermark hides while:
-- the pause menu is open, and
-- a `txAdmin:events:announcement` or `txAdmin:events:playerDirectMessage`
-  fires (for `txHideDuration`, default 12s — configurable in the panel).
+The watermark hides (with a fade) while:
+- the pause menu is open,
+- the ox_inventory inventory is open,
+- a txAdmin announcement is on screen — the hide duration scales with the
+  message length (5–20s), and
+- a txAdmin direct message arrives (duration configurable in the editor).
 
 ## Exports
 
@@ -47,15 +75,3 @@ exports['nex_watermark']:IsWatermarkVisible()       -- boolean
 exports['nex_watermark']:GetConfig()                -- current config table
 -- Net event: TriggerClientEvent('nex_watermark:setVisible', src, true)
 ```
-
-## Developing the UI
-
-```bash
-cd web
-npm install
-npm run build      # outputs to web/build (referenced by fxmanifest)
-npm run dev        # browser dev server with a preview watermark
-```
-
-Tech: React 19, Vite 6, Tailwind CSS v4. After editing anything in `web/src`,
-run `npm run build` and restart the resource.
