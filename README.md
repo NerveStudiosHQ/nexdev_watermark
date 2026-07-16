@@ -30,7 +30,7 @@ permissions config.
 
 ## Configuration
 
-Basic options live in `config.lua` (restart the resource to apply):
+Basic options live in `lua/config.lua` (restart the resource to apply):
 
 - `Config.Command` — the chat command (default `nexwm`).
 - `Config.ManageAce` — the permission required to edit the watermark.
@@ -40,7 +40,7 @@ Basic options live in `config.lua` (restart the resource to apply):
   announcements (scales with message length).
 
 Everything visual (text, logo, colors, position, size) is managed in game
-with the editor and saved to `config.json` automatically.
+with the editor and saved to `data/config.json` automatically.
 
 ## Usage
 

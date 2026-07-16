@@ -1,5 +1,5 @@
 --[[ nex_watermark — server
-     - Holds the authoritative watermark config (persisted to config.json)
+     - Holds the authoritative watermark config (persisted to data/config.json)
      - Syncs config to every client (server-wide)
      - Gates edits behind the ACE permission `nex_watermark.manage`
      - Proxies logo uploads to FiveManage so the API key stays server-side
@@ -93,11 +93,11 @@ local function sanitize(base, patch)
 end
 
 local function saveConfig()
-    SaveResourceFile(RESOURCE, 'config.json', json.encode(config, { indent = true }), -1)
+    SaveResourceFile(RESOURCE, 'data/config.json', json.encode(config, { indent = true }), -1)
 end
 
 local function loadConfig()
-    local raw = LoadResourceFile(RESOURCE, 'config.json')
+    local raw = LoadResourceFile(RESOURCE, 'data/config.json')
     local parsed = nil
     if raw and raw ~= '' then
         local ok, decoded = pcall(json.decode, raw)
