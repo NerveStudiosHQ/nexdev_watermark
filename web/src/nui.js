@@ -1,9 +1,9 @@
 // Resolve the FiveM resource name so fetch() hits the right NUI callback host.
-// Falls back to 'nex_watermark' when running in a plain browser (dev preview).
+// Falls back to 'nexdev_watermark' when running in a plain browser (dev preview).
 export const RESOURCE =
   typeof window.GetParentResourceName === 'function'
     ? window.GetParentResourceName()
-    : 'nex_watermark'
+    : 'nexdev_watermark'
 
 export const isBrowser = typeof window.GetParentResourceName !== 'function'
 

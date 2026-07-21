@@ -1,9 +1,9 @@
 {
-  "name": "nex_watermark-ui",
+  "name": "nexdev_watermark-ui",
   "private": true,
   "version": "2.1.0",
   "type": "module",
-  "description": "nex_watermark NUI (React + Tailwind)",
+  "description": "nexdev_watermark NUI (React + Tailwind)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

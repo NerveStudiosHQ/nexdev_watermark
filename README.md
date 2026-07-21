@@ -1,31 +1,31 @@
-# nex_watermark
+# nexdev_watermark
 
 On-screen server watermark with an in-game admin editor, drag-to-move
 positioning and server-wide sync.
 
-> The resource folder **must be named `nex_watermark`**.
+> The resource folder **must be named `nexdev_watermark`**.
 
 Requires [ox_lib](https://github.com/overextended/ox_lib).
 
 ## Install
 
-1. Put this folder in your `resources/` as `nex_watermark`.
+1. Put this folder in your `resources/` as `nexdev_watermark`.
 2. Add to your `server.cfg` (after `ensure ox_lib`):
    ```cfg
-   ensure nex_watermark
+   ensure nexdev_watermark
 
    # Optional: FiveManage logo upload (https://fivemanage.com)
-   set nex_fivemanage_key "YOUR_FIVEMANAGE_API_TOKEN"
-   # set nex_fivemanage_url "https://api.fivemanage.com/api/image"   # (default)
-   # set nex_manage_ace "nex_watermark.manage"                        # (default)
-   # set nex_manage_group "group.admin"                               # (default)
+   set nexdev_fivemanage_key "YOUR_FIVEMANAGE_API_TOKEN"
+   # set nexdev_fivemanage_url "https://api.fivemanage.com/api/image"   # (default)
+   # set nexdev_manage_ace "nexdev_watermark.manage"                        # (default)
+   # set nexdev_manage_group "group.admin"                               # (default)
    ```
 3. That's it — the resource works out of the box.
 
 Members of `group.admin` can manage the watermark by default — the resource
-grants the `nex_watermark.manage` permission to `group.admin` on start. To
-manage the permission yourself instead, set `nex_manage_group "none"` and add
-`add_ace group.admin nex_watermark.manage allow` (or your own group) to your
+grants the `nexdev_watermark.manage` permission to `group.admin` on start. To
+manage the permission yourself instead, set `nexdev_manage_group "none"` and add
+`add_ace group.admin nexdev_watermark.manage allow` (or your own group) to your
 permissions config.
 
 ## Configuration
@@ -77,9 +77,9 @@ The watermark hides (with a fade) while:
 ## Exports
 
 ```lua
-exports['nex_watermark']:SetWatermarkVisible(true)  -- force show/hide
-exports['nex_watermark']:ToggleWatermark()
-exports['nex_watermark']:IsWatermarkVisible()       -- boolean
-exports['nex_watermark']:GetConfig()                -- current config table
--- Net event: TriggerClientEvent('nex_watermark:setVisible', src, true)
+exports['nexdev_watermark']:SetWatermarkVisible(true)  -- force show/hide
+exports['nexdev_watermark']:ToggleWatermark()
+exports['nexdev_watermark']:IsWatermarkVisible()       -- boolean
+exports['nexdev_watermark']:GetConfig()                -- current config table
+-- Net event: TriggerClientEvent('nexdev_watermark:setVisible', src, true)
 ```

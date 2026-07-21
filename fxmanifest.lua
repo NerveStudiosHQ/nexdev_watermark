@@ -2,7 +2,7 @@ fx_version "cerulean"
 game "gta5"
 lua54 "yes"
 
-name "nex_watermark"
+name "nexdev_watermark"
 author "NEX.dev (disr & donk)"
 description "Watermark system with in-game admin config, drag-to-move & server-wide sync"
 version "1.0.0"

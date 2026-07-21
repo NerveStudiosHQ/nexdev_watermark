@@ -11,7 +11,7 @@
     "reset": "Marca de agua restablecida a los valores predeterminados."
   },
   "upload": {
-    "missing_key": "Falta la clave de FiveManage (configura nex_fivemanage_key)",
+    "missing_key": "Falta la clave de FiveManage (configura nexdev_fivemanage_key)",
     "empty": "Datos de imagen vacíos",
     "too_large": "Imagen demasiado grande (máx. 8MB)",
     "unexpected": "Respuesta inesperada de FiveManage",

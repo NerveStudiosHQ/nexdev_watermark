@@ -1,4 +1,4 @@
-// Mantine-inspired dark primitives for the nex_watermark admin panel.
+// Mantine-inspired dark primitives for the nexdev_watermark admin panel.
 // Strictly black and white: Mantine's dark gray scale with white as the
 // only accent.
 //   #1a1b1e body · #141517 dark.8 · #25262b dark.6 (surfaces/inputs)

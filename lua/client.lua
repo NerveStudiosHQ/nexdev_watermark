@@ -1,4 +1,4 @@
---[[ nex_watermark — client
+--[[ nexdev_watermark — client
      - Renders the on-screen watermark
      - Keeps config in sync with the server (server-wide)
      - Admin panel (ACE gated server-side) opens via /nexwm
@@ -51,7 +51,7 @@ end
 -- Server sync
 -- ---------------------------------------------------------------------------
 
-RegisterNetEvent('nex_watermark:syncConfig', function(cfg)
+RegisterNetEvent('nexdev_watermark:syncConfig', function(cfg)
     applyConfig(cfg)
 end)
 
@@ -65,7 +65,7 @@ CreateThread(function()
     if Config.HideInInventory then
         inventoryOpen = LocalPlayer.state.invOpen and true or false
     end
-    applyConfig(lib.callback.await('nex_watermark:getConfig', false))
+    applyConfig(lib.callback.await('nexdev_watermark:getConfig', false))
 end)
 
 -- Recompute visibility every tick for pause menu + event-timer expiry.
@@ -98,7 +98,7 @@ local function hideForAnnouncement(message)
 end
 
 -- Relayed by our server script (txAdmin:events:* never reach clients directly).
-RegisterNetEvent('nex_watermark:txAnnouncement', function(message)
+RegisterNetEvent('nexdev_watermark:txAnnouncement', function(message)
     hideForAnnouncement(message)
 end)
 
@@ -118,7 +118,7 @@ local function hideForDirectMessage()
     pushVisible(false)
 end
 
-RegisterNetEvent('nex_watermark:txDirectMessage', hideForDirectMessage)
+RegisterNetEvent('nexdev_watermark:txDirectMessage', hideForDirectMessage)
 RegisterNetEvent('txcl:showDirectMessage', hideForDirectMessage)
 RegisterNetEvent('txAdmin:receiveDirectMessage', hideForDirectMessage)
 
@@ -138,7 +138,7 @@ end)
 -- Admin panel (opened by the server-side /nexwm command after the ACE check)
 -- ---------------------------------------------------------------------------
 
-RegisterNetEvent('nex_watermark:openPanel', function(cfg)
+RegisterNetEvent('nexdev_watermark:openPanel', function(cfg)
     SetNuiFocus(true, true)
     SendNUIMessage({
         action = 'nex:openPanel',
@@ -160,7 +160,7 @@ RegisterNUICallback('nex:saveConfig', function(data, cb)
     SetNuiFocus(false, false)
     cb('ok')
     CreateThread(function()
-        local ok = lib.callback.await('nex_watermark:saveConfig', false, data.config or {})
+        local ok = lib.callback.await('nexdev_watermark:saveConfig', false, data.config or {})
         if ok then
             lib.notify({
                 title = L('notify.title'),
@@ -174,7 +174,7 @@ end)
 RegisterNUICallback('nex:uploadLogo', function(data, cb)
     cb('ok')
     CreateThread(function()
-        local result = lib.callback.await('nex_watermark:uploadLogo', false, {
+        local result = lib.callback.await('nexdev_watermark:uploadLogo', false, {
             name = data.name,
             mime = data.mime,
             base64 = data.base64,
@@ -190,10 +190,10 @@ end)
 
 -- ---------------------------------------------------------------------------
 -- Exports (for HUDs / other resources)
---   exports['nex_watermark']:SetWatermarkVisible(true/false)
---   exports['nex_watermark']:ToggleWatermark()
---   exports['nex_watermark']:IsWatermarkVisible()
---   exports['nex_watermark']:GetConfig()
+--   exports['nexdev_watermark']:SetWatermarkVisible(true/false)
+--   exports['nexdev_watermark']:ToggleWatermark()
+--   exports['nexdev_watermark']:IsWatermarkVisible()
+--   exports['nexdev_watermark']:GetConfig()
 -- ---------------------------------------------------------------------------
 
 exports('SetWatermarkVisible', function(state)
@@ -215,7 +215,7 @@ exports('GetConfig', function()
 end)
 
 -- Net event mirror of SetWatermarkVisible for server-triggered toggles.
-RegisterNetEvent('nex_watermark:setVisible', function(state)
+RegisterNetEvent('nexdev_watermark:setVisible', function(state)
     manualOverride = state and true or false
     pushVisible(false)
 end)

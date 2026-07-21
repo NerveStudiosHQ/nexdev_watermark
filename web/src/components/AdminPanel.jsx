@@ -252,7 +252,7 @@ export default function AdminPanel({
                         <TextField
                           value={config.subText}
                           onChange={(v) => set({ subText: v })}
-                          placeholder="nex_watermark"
+                          placeholder="nexdev_watermark"
                         />
                       </Row>
                       <Row label={t('display.show_logo')} hint={t('display.show_logo_hint')}>

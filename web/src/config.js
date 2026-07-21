@@ -6,7 +6,7 @@ export const DEFAULT_CONFIG = {
   // 'badge' = logo/monogram + text card; 'logo' = just the logo image
   mode: 'logo',
   text: 'Nex',
-  subText: 'nex_watermark',
+  subText: 'nexdev_watermark',
   showText: true,
   showLogo: false,
   logoUrl: 'https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/ZEX-dev-banner-1000x1000-removebg-preview.png',

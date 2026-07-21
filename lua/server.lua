@@ -1,16 +1,16 @@
---[[ nex_watermark — server
+--[[ nexdev_watermark — server
      - Holds the authoritative watermark config (persisted to data/config.json)
      - Syncs config to every client (server-wide)
-     - Gates edits behind the ACE permission `nex_watermark.manage`
+     - Gates edits behind the ACE permission `nexdev_watermark.manage`
      - Proxies logo uploads to FiveManage so the API key stays server-side
      - Built on ox_lib: lib.callback, lib.addCommand, lib.print, lib.math,
        notifications via ox_lib:notify
 
      Convars:
-       set nex_manage_ace       "nex_watermark.manage"            -- ACE perm required to edit
-       set nex_manage_group     "group.admin"                     -- principal auto-granted the ACE ("none" to disable)
-       set nex_fivemanage_key   ""                                -- FiveManage API token
-       set nex_fivemanage_url   "https://api.fivemanage.com/api/image"
+       set nexdev_manage_ace       "nexdev_watermark.manage"            -- ACE perm required to edit
+       set nexdev_manage_group     "group.admin"                     -- principal auto-granted the ACE ("none" to disable)
+       set nexdev_fivemanage_key   ""                                -- FiveManage API token
+       set nexdev_fivemanage_url   "https://api.fivemanage.com/api/image"
 ]]
 
 local RESOURCE = cache.resource
@@ -19,7 +19,7 @@ local DEFAULT_CONFIG = {
     enabled = true,
     mode = 'logo', -- 'badge' = logo/monogram + text card; 'logo' = just the logo image
     text = 'Nex',
-    subText = 'nex_watermark',
+    subText = 'nexdev_watermark',
     showText = true,
     showLogo = false,
     logoUrl = 'https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/ZEX-dev-banner-1000x1000-removebg-preview.png',
@@ -108,16 +108,16 @@ end
 
 local function isAllowed(src)
     if src == 0 then return true end -- server console
-    local ace = GetConvar('nex_manage_ace', Config.ManageAce or 'nex_watermark.manage')
+    local ace = GetConvar('nexdev_manage_ace', Config.ManageAce or 'nexdev_watermark.manage')
     return IsPlayerAceAllowed(src, ace)
 end
 
 -- Auto-grant the manage ACE so admins work out of the box (ox_lib acl).
--- Set nex_manage_group "none" to manage the ACE yourself in permissions.cfg.
+-- Set nexdev_manage_group "none" to manage the ACE yourself in permissions.cfg.
 local function grantManageAce()
-    local principal = GetConvar('nex_manage_group', Config.ManageGroup or 'group.admin')
+    local principal = GetConvar('nexdev_manage_group', Config.ManageGroup or 'group.admin')
     if principal == '' or principal == 'none' then return end
-    local ace = GetConvar('nex_manage_ace', Config.ManageAce or 'nex_watermark.manage')
+    local ace = GetConvar('nexdev_manage_ace', Config.ManageAce or 'nexdev_watermark.manage')
     if not IsPrincipalAceAllowed(principal, ace) then
         lib.addAce(principal, ace, true)
         lib.print.info(('granted ace "%s" to %s'):format(ace, principal))
@@ -125,7 +125,7 @@ local function grantManageAce()
 end
 
 local function broadcast()
-    TriggerClientEvent('nex_watermark:syncConfig', -1, config)
+    TriggerClientEvent('nexdev_watermark:syncConfig', -1, config)
 end
 
 local function notify(src, description, ntype)
@@ -168,11 +168,11 @@ end
 -- Callbacks (lib.callback)
 -- ---------------------------------------------------------------------------
 
-lib.callback.register('nex_watermark:getConfig', function()
+lib.callback.register('nexdev_watermark:getConfig', function()
     return config
 end)
 
-lib.callback.register('nex_watermark:saveConfig', function(source, patch)
+lib.callback.register('nexdev_watermark:saveConfig', function(source, patch)
     if not isAllowed(source) then
         notify(source, L('notify.no_permission_edit'), 'error')
         return false
@@ -183,12 +183,12 @@ lib.callback.register('nex_watermark:saveConfig', function(source, patch)
     return true
 end)
 
-lib.callback.register('nex_watermark:uploadLogo', function(source, payload)
+lib.callback.register('nexdev_watermark:uploadLogo', function(source, payload)
     if not isAllowed(source) then
         return { ok = false, message = L('notify.no_permission_upload') }
     end
 
-    local key = GetConvar('nex_fivemanage_key', '')
+    local key = GetConvar('nexdev_fivemanage_key', '')
     if key == '' then
         return { ok = false, message = L('upload.missing_key') }
     end
@@ -201,7 +201,7 @@ lib.callback.register('nex_watermark:uploadLogo', function(source, payload)
         return { ok = false, message = L('upload.too_large') }
     end
 
-    local url = GetConvar('nex_fivemanage_url', 'https://api.fivemanage.com/api/image')
+    local url = GetConvar('nexdev_fivemanage_url', 'https://api.fivemanage.com/api/image')
     local filename = cleanStr(payload.name or 'logo.png', 64):gsub('[^%w%._%-]', '_')
     local mime = cleanStr(payload.mime or 'image/png', 40)
     local boundary = ('nexwm%d%d'):format(GetGameTimer(), math.random(100000, 999999))
@@ -257,7 +257,7 @@ lib.addCommand(COMMAND, {
         if source == 0 then
             lib.print.info(('usage: %s show|hide|reset (in game, /%s opens the panel)'):format(COMMAND, COMMAND))
         else
-            TriggerClientEvent('nex_watermark:openPanel', source, config)
+            TriggerClientEvent('nexdev_watermark:openPanel', source, config)
         end
         return
     end
@@ -295,14 +295,14 @@ end)
 
 AddEventHandler('txAdmin:events:announcement', function(eventData)
     local message = type(eventData) == 'table' and eventData.message or eventData
-    TriggerClientEvent('nex_watermark:txAnnouncement', -1, message)
+    TriggerClientEvent('nexdev_watermark:txAnnouncement', -1, message)
 end)
 
 AddEventHandler('txAdmin:events:playerDirectMessage', function(eventData)
     if type(eventData) ~= 'table' then return end
     local target = tonumber(eventData.target)
     if not target then return end
-    TriggerClientEvent('nex_watermark:txDirectMessage', target)
+    TriggerClientEvent('nexdev_watermark:txDirectMessage', target)
 end)
 
 AddEventHandler('onResourceStart', function(res)

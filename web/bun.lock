@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "nex_watermark-ui",
+      "name": "nexdev_watermark-ui",
       "dependencies": {
         "react": "^19.1.0",
         "react-dom": "^19.1.0",

@@ -1,4 +1,4 @@
---[[ nex_watermark — configuration
+--[[ nexdev_watermark — configuration
      Edit and restart the resource to apply. Everything visual (text, logo,
      colors, position, size) is managed in game with the /nexwm editor.
 ]]
@@ -15,7 +15,7 @@ Config.Locale = 'en'
 Config.Command = 'nexwm'
 
 -- ACE permission required to open the editor and change the watermark.
-Config.ManageAce = 'nex_watermark.manage'
+Config.ManageAce = 'nexdev_watermark.manage'
 
 -- Group that automatically receives the permission when the resource starts.
 -- Set to 'none' to manage the ACE yourself in your permissions config.
