@@ -1,7 +1,7 @@
 --[[ nexdev_watermark — client
      - Renders the on-screen watermark
      - Keeps config in sync with the server (server-wide)
-     - Admin panel (ACE gated server-side) opens via /nexwm
+     - Admin panel (ACE gated server-side) opens via /watermark
      - Supports admin drag-to-move
      - Hides during the pause menu and txAdmin announcements / direct messages
      - Built on ox_lib: lib.callback for all client<->server requests,
@@ -135,7 +135,7 @@ AddStateBagChangeHandler('invOpen', nil, function(bagName, _key, value)
 end)
 
 -- ---------------------------------------------------------------------------
--- Admin panel (opened by the server-side /nexwm command after the ACE check)
+-- Admin panel (opened by the server-side /watermark command after the ACE check)
 -- ---------------------------------------------------------------------------
 
 RegisterNetEvent('nexdev_watermark:openPanel', function(cfg)

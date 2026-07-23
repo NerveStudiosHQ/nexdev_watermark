@@ -1,6 +1,6 @@
 --[[ nexdev_watermark — configuration
      Edit and restart the resource to apply. Everything visual (text, logo,
-     colors, position, size) is managed in game with the /nexwm editor.
+     colors, position, size) is managed in game with the /watermark editor.
 ]]
 
 Config = {}
@@ -11,8 +11,11 @@ Config = {}
 Config.Locale = 'en'
 
 -- Chat command. Opens the editor in game; the console/RCON form supports
--- "show", "hide" and "reset" (e.g. "nexwm hide").
-Config.Command = 'nexwm'
+-- "show", "hide" and "reset" (e.g. "watermark hide").
+Config.Command = 'watermark'
+
+-- Extra command names that behave exactly like Config.Command.
+Config.CommandAliases = { 'nexwm' }
 
 -- ACE permission required to open the editor and change the watermark.
 Config.ManageAce = 'nexdev_watermark.manage'

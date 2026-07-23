@@ -238,9 +238,19 @@ end)
 --   <command> show|hide|reset — quick toggles (console/RCON, or in game with the ACE)
 -- ---------------------------------------------------------------------------
 
-local COMMAND = (type(Config.Command) == 'string' and Config.Command ~= '') and Config.Command or 'nexwm'
+local COMMAND = (type(Config.Command) == 'string' and Config.Command ~= '') and Config.Command or 'watermark'
 
-lib.addCommand(COMMAND, {
+-- lib.addCommand accepts a list of names, so aliases share one handler.
+local commandNames = { COMMAND }
+if type(Config.CommandAliases) == 'table' then
+    for _, alias in ipairs(Config.CommandAliases) do
+        if type(alias) == 'string' and alias ~= '' and alias ~= COMMAND then
+            commandNames[#commandNames + 1] = alias
+        end
+    end
+end
+
+lib.addCommand(commandNames, {
     help = 'Manage the watermark (no argument opens the config panel)',
     params = {
         { name = 'action', type = 'string', help = 'show | hide | reset', optional = true },

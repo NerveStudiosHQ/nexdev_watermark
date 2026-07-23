@@ -32,7 +32,8 @@ permissions config.
 
 Basic options live in `lua/config.lua` (restart the resource to apply):
 
-- `Config.Command` — the chat command (default `nexwm`).
+- `Config.Command` — the chat command (default `watermark`).
+- `Config.CommandAliases` — extra names for the same command (default `{ 'nexwm' }`).
 - `Config.ManageAce` — the permission required to edit the watermark.
 - `Config.ManageGroup` — group auto-granted the permission (`'none'` to disable).
 - `Config.HideInPauseMenu` / `Config.HideInInventory` — auto-hide toggles.
@@ -52,14 +53,14 @@ fall back to English.
 
 ## Usage
 
-- **`/nexwm`** (or your `Config.Command`) — opens the admin editor
+- **`/watermark`** (or your `Config.Command`; `/nexwm` still works as an alias) — opens the admin editor
   (requires the permission above).
   - Two display modes: **Logo with text** (badge card) or **Logo only**
     (just the image at a fixed pixel height, width keeps the aspect ratio).
   - Edit text, logo, colors, scale, opacity, rounding, blink.
   - **Drag mode** — reposition the watermark by dragging it on screen.
   - **Save changes** — persists the config and pushes it to every player.
-- **`nexwm show|hide|reset`** — quick toggles from the server console / RCON,
+- **`watermark show|hide|reset`** — quick toggles from the server console / RCON,
   or in game for players with the permission.
 
 Changes are **server-authoritative**: the server validates the permission,
