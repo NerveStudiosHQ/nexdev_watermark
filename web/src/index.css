@@ -103,21 +103,24 @@ input[type="color"].nex-color::-webkit-color-swatch {
   animation: nexBlink 1.4s ease-in-out infinite;
 }
 
-/* Panel enter animation (no motion library — plain CSS keeps deps small). */
-@keyframes nexPanelIn {
-  from { opacity: 0; transform: scale(0.98) translateY(8px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-.nex-panel-in {
-  animation: nexPanelIn 0.18s ease-out;
-}
-
+/* Fast fades (same as nexdev_donatorsystem): opacity-only keyframes are
+   compositor-friendly in FiveM's CEF. fade-in has no fill so inline opacity
+   styles regain control afterwards; fade-out holds its end state until the
+   node unmounts (paired with useFadePresence). */
 @keyframes nexFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 .nex-fade-in {
-  animation: nexFadeIn 0.14s ease-out;
+  animation: nexFadeIn 120ms ease-out;
+}
+
+@keyframes nexFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.nex-fade-out {
+  animation: nexFadeOut 100ms ease-in forwards;
 }
 
 /* Tab switch: outgoing content slides up and fades, incoming slides in from

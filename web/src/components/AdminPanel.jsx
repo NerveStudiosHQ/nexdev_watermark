@@ -60,6 +60,7 @@ export default function AdminPanel({
   config,
   t = createT(null),
   set,
+  closing = false,
   onSave,
   onReset,
   onClose,
@@ -154,10 +155,14 @@ export default function AdminPanel({
     // being stretched blurry.
     <div
       className="pointer-events-auto absolute inset-0 flex items-center justify-center p-6"
-      style={{ zoom: uiScale !== 1 ? uiScale : undefined }}
+      style={{
+        zoom: uiScale !== 1 ? uiScale : undefined,
+        // Stop catching clicks the moment the fade-out starts.
+        pointerEvents: closing ? 'none' : undefined,
+      }}
     >
       <div
-        className={`nex-panel-in relative w-[800px] max-w-full flex flex-col overflow-hidden rounded-[12px] border border-[#2c2e33] bg-[#1a1b1e] text-[#c1c2c5] shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-opacity duration-200 ease-out ${
+        className={`${closing ? 'nex-fade-out' : 'nex-fade-in'} relative w-[800px] max-w-full flex flex-col overflow-hidden rounded-[12px] border border-[#2c2e33] bg-[#1a1b1e] text-[#c1c2c5] shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-opacity duration-200 ease-out ${
           peek ? 'opacity-[0.15]' : 'opacity-100'
         }`}
         style={{ height: 'min(480px, 88vh)' }}

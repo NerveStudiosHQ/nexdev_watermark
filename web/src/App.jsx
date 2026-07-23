@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useFadePresence } from './hooks.js'
 import { DEFAULT_CONFIG, mergeConfig, clampConfig } from './config.js'
 import { createT } from './locale.js'
 import { nui, isBrowser } from './nui.js'
@@ -156,6 +157,9 @@ export default function App() {
 
   const showWatermark = editMode || panelOpen || (visible && config.enabled)
 
+  // Linger 100ms after close so the panel's fade-out can play.
+  const panelMounted = useFadePresence(panelOpen, 100)
+
   return (
     <div className={`relative h-full w-full ${isBrowser ? 'browser-bg' : ''}`}>
       {/* Always mounted so visibility changes fade instead of popping */}
@@ -171,11 +175,12 @@ export default function App() {
 
       {editMode && <DragToolbar t={t} onSave={saveDrag} onCancel={cancelDrag} dimmed={moving} />}
 
-      {panelOpen && (
+      {panelMounted && (
         <AdminPanel
           config={config}
           t={t}
           set={patch}
+          closing={!panelOpen}
           onSave={saveConfig}
           onReset={resetDefaults}
           onClose={() => closePanel(true)}
