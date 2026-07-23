@@ -8,7 +8,8 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
  * - badge: logo/monogram + text inside the dark card
  * - logo:  just the logo image at a fixed height (width keeps its aspect ratio)
  * When `editMode` is true it becomes draggable and calls onMove(xPct, yPct)
- * as the admin drags it around.
+ * as the admin drags it around; the scroll wheel calls onResize(steps) so the
+ * size can be adjusted without leaving drag mode.
  *
  * Position is the CENTER as a viewport percentage and all pixel sizes scale
  * with viewportHeight/1080, so a saved config renders in the same relative
@@ -16,7 +17,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
  * the rendered position is clamped against the measured box so the watermark
  * can never hang off screen — even for configs saved on a wider aspect ratio.
  */
-export default function Watermark({ config, shown = true, editMode, onMove, onMoveEnd, onDragState }) {
+export default function Watermark({ config, shown = true, editMode, onMove, onMoveEnd, onResize, onDragState }) {
   const ref = useRef(null)
   const dragging = useRef(false)
   const uiScale = useUiScale()
@@ -84,13 +85,20 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
       onDragState?.(false)
       onMoveEnd?.()
     }
+    // Wheel resizes from anywhere on screen — no need to hover the watermark.
+    const wheel = (e) => {
+      if (!e.deltaY) return
+      onResize?.(e.deltaY < 0 ? 1 : -1)
+    }
     window.addEventListener('mousemove', move)
     window.addEventListener('mouseup', up)
+    window.addEventListener('wheel', wheel, { passive: true })
     return () => {
       window.removeEventListener('mousemove', move)
       window.removeEventListener('mouseup', up)
+      window.removeEventListener('wheel', wheel)
     }
-  }, [editMode, onMove, onMoveEnd, onDragState])
+  }, [editMode, onMove, onMoveEnd, onResize, onDragState])
 
   const startDrag = (e) => {
     if (!editMode) return

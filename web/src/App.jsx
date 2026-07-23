@@ -118,12 +118,32 @@ export default function App() {
   }
   const dragBaseline = useRef(null)
   useEffect(() => {
-    if (editMode) dragBaseline.current = { xPct: config.xPct, yPct: config.yPct }
+    if (editMode)
+      dragBaseline.current = {
+        xPct: config.xPct,
+        yPct: config.yPct,
+        logoSize: config.logoSize,
+        scale: config.scale,
+      }
     else setMoving(false) // never leave the toolbar dimmed after drag mode ends
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editMode])
 
   const onDragMove = (xPct, yPct) => patch({ xPct, yPct })
+
+  // Scroll wheel while in drag mode resizes the watermark: logo height in
+  // logo-only mode, badge scale otherwise. Ranges match the panel sliders so
+  // they never receive an out-of-range value.
+  const onDragResize = (steps) => {
+    setConfig((c) => {
+      if (c.mode === 'logo') {
+        const logoSize = Math.min(256, Math.max(32, Math.round(c.logoSize + steps * 8)))
+        return { ...c, logoSize }
+      }
+      const scale = Math.min(2.5, Math.max(0.4, Math.round((c.scale + steps * 0.05) * 100) / 100))
+      return { ...c, scale }
+    })
+  }
   const saveDrag = () => {
     setEditMode(false)
     setPanelOpen(true)
@@ -145,6 +165,7 @@ export default function App() {
         editMode={editMode}
         onMove={onDragMove}
         onMoveEnd={() => {}}
+        onResize={onDragResize}
         onDragState={setMoving}
       />
 

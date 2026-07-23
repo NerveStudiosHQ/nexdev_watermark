@@ -63,6 +63,7 @@ export const UI_DEFAULTS = {
   },
   toolbar: {
     text: 'Drag the watermark to reposition',
+    resize: 'Scroll to resize',
     cancel: 'Cancel',
     save: 'Save position',
   },

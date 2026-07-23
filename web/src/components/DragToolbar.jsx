@@ -20,10 +20,15 @@ export default function DragToolbar({ t = createT(null), onSave, onCancel, dimme
           dimmed ? 'opacity-[0.15]' : 'opacity-100'
         }`}
       >
-        <span className="flex items-center gap-2.5 pl-1 text-[14px] font-medium whitespace-nowrap">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-          {t('toolbar.text')}
-        </span>
+        <div className="flex flex-col pl-1">
+          <span className="flex items-center gap-2.5 text-[14px] font-medium whitespace-nowrap">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+            {t('toolbar.text')}
+          </span>
+          <span className="pl-[18px] text-[12px] text-[#909296] whitespace-nowrap">
+            {t('toolbar.resize')}
+          </span>
+        </div>
         <div className="flex items-center gap-2.5">
           <OutlineButton small onClick={onCancel}>
             {t('toolbar.cancel')}
