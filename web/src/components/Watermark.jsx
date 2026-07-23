@@ -1,4 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useUiScale } from '../hooks.js'
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 
 /**
  * The on-screen watermark. Two display modes:
@@ -6,18 +9,73 @@ import { useEffect, useRef } from 'react'
  * - logo:  just the logo image at a fixed height (width keeps its aspect ratio)
  * When `editMode` is true it becomes draggable and calls onMove(xPct, yPct)
  * as the admin drags it around.
+ *
+ * Position is the CENTER as a viewport percentage and all pixel sizes scale
+ * with viewportHeight/1080, so a saved config renders in the same relative
+ * spot at the same relative size on every game resolution. On top of that,
+ * the rendered position is clamped against the measured box so the watermark
+ * can never hang off screen — even for configs saved on a wider aspect ratio.
  */
 export default function Watermark({ config, shown = true, editMode, onMove, onMoveEnd, onDragState }) {
   const ref = useRef(null)
   const dragging = useRef(false)
+  const uiScale = useUiScale()
+
+  // Viewport-percentage bounds for the box center that keep the whole box on
+  // screen. Measured from the rendered element (getBoundingClientRect includes
+  // the zoom scaling) — null until the first measure.
+  const [bounds, setBounds] = useState(null)
+  const boundsRef = useRef(null)
+  boundsRef.current = bounds
+  const measureRef = useRef(() => {})
+
+  // Re-measure after every render (content, mode, scale or logo size may have
+  // changed) plus on viewport resize and async image loads. The equality guard
+  // keeps the setState from looping: position doesn't affect the box size.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = ref.current
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      if (!el || !vw || !vh) return
+      const r = el.getBoundingClientRect()
+      if (!r.width || !r.height) return
+      const halfX = (r.width / 2 / vw) * 100
+      const halfY = (r.height / 2 / vh) * 100
+      const next = {
+        minX: Math.min(50, halfX),
+        maxX: Math.max(50, 100 - halfX),
+        minY: Math.min(50, halfY),
+        maxY: Math.max(50, 100 - halfY),
+      }
+      setBounds((prev) =>
+        prev &&
+        prev.minX === next.minX &&
+        prev.maxX === next.maxX &&
+        prev.minY === next.minY &&
+        prev.maxY === next.maxY
+          ? prev
+          : next,
+      )
+    }
+    measureRef.current = measure
+    measure()
+  })
+
+  useEffect(() => {
+    const onResize = () => measureRef.current()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   useEffect(() => {
     if (!editMode) return
 
     const move = (e) => {
       if (!dragging.current) return
-      const xPct = Math.min(99, Math.max(1, (e.clientX / window.innerWidth) * 100))
-      const yPct = Math.min(99, Math.max(1, (e.clientY / window.innerHeight) * 100))
+      const b = boundsRef.current
+      const xPct = clamp((e.clientX / window.innerWidth) * 100, b ? b.minX : 1, b ? b.maxX : 99)
+      const yPct = clamp((e.clientY / window.innerHeight) * 100, b ? b.minY : 1, b ? b.maxY : 99)
       onMove?.(xPct, yPct)
     }
     const up = () => {
@@ -47,6 +105,14 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
   // Inner tile rounding follows the card rounding so square stays square.
   const tileRadius = Math.min(12, 4 + config.rounded * 0.4)
 
+  // Scaling uses layout zoom, not a CSS transform: a transform rasterizes the
+  // content at layout size and stretches it, which blurs text and the logo
+  // image at non-1080p resolutions. Zoom re-lays-out at the final size, so
+  // text and images stay crisp. The center anchor is unaffected either way.
+  const renderScale = (logoOnly ? 1 : config.scale) * uiScale
+  const left = bounds ? clamp(config.xPct, bounds.minX, bounds.maxX) : config.xPct
+  const top = bounds ? clamp(config.yPct, bounds.minY, bounds.maxY) : config.yPct
+
   return (
     <div
       ref={ref}
@@ -60,18 +126,17 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
         config.blink && !editMode && shown ? 'nex-blink' : '',
       ].join(' ')}
       style={{
-        left: `${config.xPct}%`,
-        top: `${config.yPct}%`,
-        // Logo-only sizes via logoSize, so the badge scale does not apply.
-        transform: logoOnly
-          ? 'translate(-50%, -50%)'
-          : `translate(-50%, -50%) scale(${config.scale})`,
-        transformOrigin: 'center',
+        left: `${left}%`,
+        top: `${top}%`,
+        transform: 'translate(-50%, -50%)',
         opacity: shown ? config.opacity : 0,
         transition: 'opacity 400ms ease',
-        borderRadius: `${config.rounded}px`,
+        // Matches the zoomed content radius so the edit-mode ring hugs it.
+        borderRadius: `${config.rounded * renderScale}px`,
       }}
     >
+      {/* Logo-only sizes via logoSize, so the badge scale does not apply. */}
+      <div style={{ zoom: renderScale }}>
       {logoOnly ? (
         /* Bare image — no card, border, or shadow, like a broadcast watermark.
            Falls back to the monogram tile until a logo URL is set. */
@@ -80,6 +145,7 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
             src={logoSrc}
             alt=""
             draggable={false}
+            onLoad={() => measureRef.current()}
             className="nex-fade-in block max-w-none"
             style={{
               height: `${config.logoSize}px`,
@@ -131,6 +197,7 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
               src={logoSrc}
               alt=""
               draggable={false}
+              onLoad={() => measureRef.current()}
               className="relative h-10 w-auto max-w-[160px] flex-shrink-0 object-contain"
               style={{ borderRadius: `${tileRadius}px` }}
             />
@@ -164,6 +231,7 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
           )}
         </div>
       )}
+      </div>
     </div>
   )
 }

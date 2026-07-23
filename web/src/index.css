@@ -138,9 +138,11 @@ input[type="color"].nex-color::-webkit-color-swatch {
   animation: nexTabOut 0.14s ease-in forwards;
 }
 
+/* Horizontal centering lives on the toolbar's wrapper (which also applies the
+   resolution scale), so the entrance only animates the vertical drop. */
 @keyframes nexToolbarIn {
-  from { opacity: 0; transform: translate(-50%, -8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .nex-toolbar-in {
   animation: nexToolbarIn 0.18s ease-out;

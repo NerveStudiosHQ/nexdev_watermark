@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createT } from '../locale.js'
+import { useUiScale } from '../hooks.js'
 import {
   Icon,
   Card,
@@ -68,6 +69,7 @@ export default function AdminPanel({
 }) {
   const fileRef = useRef(null)
   const contentRef = useRef(null)
+  const uiScale = useUiScale()
 
   // Tab switching runs in two phases: the sidebar highlights the target
   // immediately, the old content plays its exit animation, then the content
@@ -146,7 +148,14 @@ export default function AdminPanel({
   }
 
   return (
-    <div className="pointer-events-auto absolute inset-0 flex items-center justify-center p-6">
+    // The panel is laid out at 1080p-reference pixels; zoom on the overlay
+    // wrapper keeps it the same relative size on every game resolution. Zoom
+    // (not a transform) so text re-rasterizes at the final size instead of
+    // being stretched blurry.
+    <div
+      className="pointer-events-auto absolute inset-0 flex items-center justify-center p-6"
+      style={{ zoom: uiScale !== 1 ? uiScale : undefined }}
+    >
       <div
         className={`nex-panel-in relative w-[800px] max-w-full flex flex-col overflow-hidden rounded-[12px] border border-[#2c2e33] bg-[#1a1b1e] text-[#c1c2c5] shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-opacity duration-200 ease-out ${
           peek ? 'opacity-[0.15]' : 'opacity-100'
