@@ -1,6 +1,6 @@
-/* Inter, loaded from Google Fonts (no bundled font files). The @import must
+/* Exo, loaded from Google Fonts (no bundled font files). The @import must
    stay above the Tailwind directives so it ends up first in the emitted CSS. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,100..900;1,100..900&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -20,7 +20,7 @@ body,
 }
 
 body {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Exo", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;

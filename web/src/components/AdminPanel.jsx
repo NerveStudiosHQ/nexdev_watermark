@@ -165,7 +165,7 @@ export default function AdminPanel({
         {/* Header — title block on the left, close button on the right */}
         <div className="flex items-center justify-between h-[64px] px-5 border-b border-[#2c2e33] bg-[#141517] flex-shrink-0">
           <div className="flex flex-col justify-center min-w-0">
-            <span className="text-[16px] font-semibold text-white leading-tight whitespace-nowrap">
+            <span className="text-[17px] font-bold text-white leading-tight whitespace-nowrap">
               {t('title')}
             </span>
             <span className="mt-0.5 text-[12px] text-[#909296] leading-tight whitespace-nowrap truncate">

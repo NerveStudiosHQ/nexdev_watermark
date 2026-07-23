@@ -189,7 +189,7 @@ export function Slider({ value, min, max, step, onChange, format, onDragStart })
           className="nex-range absolute inset-0 w-full h-full"
         />
       </div>
-      <span className="w-[52px] text-right text-[13px] font-medium text-[#c1c2c5] tabular-nums">
+      <span className="w-[56px] text-right text-[13px] font-medium text-[#c1c2c5] tabular-nums">
         {format ? format(value) : value}
       </span>
     </div>
@@ -207,7 +207,7 @@ export function ColorField({ value, onChange }) {
           className="nex-color w-full h-full"
         />
       </div>
-      <span className="w-[62px] text-[13px] font-medium text-[#909296] tabular-nums">{value}</span>
+      <span className="w-[68px] text-[13px] font-medium text-[#909296] tabular-nums">{value}</span>
     </div>
   )
 }
