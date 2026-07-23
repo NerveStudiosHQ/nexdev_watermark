@@ -19,6 +19,7 @@
   },
   "ui": {
     "title": "Watermark Editor",
+    "subtitle": "Customize your server’s watermark and where it sits",
     "tabs": {
       "general": "General",
       "display": "Display",

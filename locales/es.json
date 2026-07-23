@@ -19,6 +19,7 @@
   },
   "ui": {
     "title": "Editor de marca de agua",
+    "subtitle": "Personaliza la marca de agua de tu servidor y su posición",
     "tabs": {
       "general": "General",
       "display": "Pantalla",

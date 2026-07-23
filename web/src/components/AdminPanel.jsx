@@ -162,19 +162,15 @@ export default function AdminPanel({
         }`}
         style={{ height: 'min(480px, 88vh)' }}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between h-[56px] px-4 border-b border-[#2c2e33] bg-[#141517] flex-shrink-0">
-          <div className="flex items-center gap-1">
-            {/* The wordmark has generous transparent margins baked into the
-                canvas, so it renders large with negative margins to line up
-                optically with the header padding. */}
-            <img
-              src="https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/ZEX-dev-banner-1000x1000-removebg-preview.png"
-              alt=""
-              draggable={false}
-              className="h-12 w-12 object-contain -ml-2"
-            />
-            <span className="text-[14px] font-semibold text-white whitespace-nowrap">{t('title')}</span>
+        {/* Header — title block on the left, close button on the right */}
+        <div className="flex items-center justify-between h-[64px] px-5 border-b border-[#2c2e33] bg-[#141517] flex-shrink-0">
+          <div className="flex flex-col justify-center min-w-0">
+            <span className="text-[16px] font-semibold text-white leading-tight whitespace-nowrap">
+              {t('title')}
+            </span>
+            <span className="mt-0.5 text-[12px] text-[#909296] leading-tight whitespace-nowrap truncate">
+              {t('subtitle')}
+            </span>
           </div>
           <div
             onClick={onClose}
