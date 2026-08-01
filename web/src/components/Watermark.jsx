@@ -131,7 +131,7 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
         'absolute z-50',
         editMode ? 'cursor-grab ring-2 ring-white/70' : 'pointer-events-none',
         // Blink pauses while hidden so the opacity fade is not overridden.
-        config.blink && !editMode && shown ? 'nex-blink' : '',
+        config.blink && !editMode && shown ? 'nexdev-blink' : '',
       ].join(' ')}
       style={{
         left: `${left}%`,
@@ -154,7 +154,7 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
             alt=""
             draggable={false}
             onLoad={() => measureRef.current()}
-            className="nex-fade-in block max-w-none"
+            className="nexdev-fade-in block max-w-none"
             style={{
               height: `${config.logoSize}px`,
               width: 'auto',
@@ -163,7 +163,7 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
           />
         ) : (
           <div
-            className="nex-fade-in flex items-center justify-center font-bold text-white"
+            className="nexdev-fade-in flex items-center justify-center font-bold text-white"
             style={{
               height: `${config.logoSize}px`,
               width: `${config.logoSize}px`,
@@ -177,7 +177,7 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
         )
       ) : (
         <div
-          className={`nex-fade-in relative flex items-center gap-3 overflow-hidden border border-white/[0.08] text-white p-2.5 ${
+          className={`nexdev-fade-in relative flex items-center gap-3 overflow-hidden border border-white/[0.08] text-white p-2.5 ${
             config.showText ? 'pr-[18px]' : ''
           }`}
           style={{

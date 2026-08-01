@@ -162,7 +162,7 @@ export default function AdminPanel({
       }}
     >
       <div
-        className={`${closing ? 'nex-fade-out' : 'nex-fade-in'} relative w-[800px] max-w-full flex flex-col overflow-hidden rounded-[12px] border border-[#2c2e33] bg-[#1a1b1e] text-[#c1c2c5] shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-opacity duration-200 ease-out ${
+        className={`${closing ? 'nexdev-fade-out' : 'nexdev-fade-in'} relative w-[800px] max-w-full flex flex-col overflow-hidden rounded-[12px] border border-[#2c2e33] bg-[#1a1b1e] text-[#c1c2c5] shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-opacity duration-200 ease-out ${
           peek ? 'opacity-[0.15]' : 'opacity-100'
         }`}
         style={{ height: 'min(480px, 88vh)' }}
@@ -207,7 +207,7 @@ export default function AdminPanel({
           <div
             key={shownTab}
             ref={contentRef}
-            className={`${tabAnim === 'out' ? 'nex-tab-out' : 'nex-tab-in'} flex-1 overflow-y-auto [scrollbar-gutter:stable] px-5 pt-5 pb-4 flex flex-col gap-3 min-h-0`}
+            className={`${tabAnim === 'out' ? 'nexdev-tab-out' : 'nexdev-tab-in'} flex-1 overflow-y-auto [scrollbar-gutter:stable] px-5 pt-5 pb-4 flex flex-col gap-3 min-h-0`}
           >
             {shownTab === 'general' && (
               <Card>
@@ -243,7 +243,7 @@ export default function AdminPanel({
                 />
                 <div
                   key={shownMode}
-                  className={`${modeAnim === 'out' ? 'nex-tab-out' : 'nex-tab-in'} flex flex-col gap-3`}
+                  className={`${modeAnim === 'out' ? 'nexdev-tab-out' : 'nexdev-tab-in'} flex flex-col gap-3`}
                 >
                   <p className="px-1 text-[12px] leading-relaxed text-[#909296]">
                     {shownMode === 'logo'

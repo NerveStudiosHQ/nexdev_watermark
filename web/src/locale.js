@@ -1,5 +1,5 @@
 // UI strings with English defaults. The game client ships the localized `ui`
-// subtree of locales/<Config.Locale>.json together with nex:openPanel; any key
+// subtree of locales/<Config.Locale>.json together with nexdev_watermark:openPanel; any key
 // missing from a translation falls back to these values so the editor never
 // renders an empty label (and the browser preview works without the game).
 

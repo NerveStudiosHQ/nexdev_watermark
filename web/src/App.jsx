@@ -15,7 +15,7 @@ export default function App() {
   const [moving, setMoving] = useState(false) // watermark is being dragged right now
   const [upload, setUpload] = useState({ busy: false, ok: false, message: '' })
 
-  // Localized editor strings, shipped by the Lua client with nex:openPanel.
+  // Localized editor strings, shipped by the Lua client with nexdev_watermark:openPanel.
   const [uiLocale, setUiLocale] = useState(null)
   const t = useMemo(() => createT(uiLocale), [uiLocale])
   const tRef = useRef(t)
@@ -41,14 +41,14 @@ export default function App() {
     const onMessage = (e) => {
       const d = e.data || {}
       switch (d.action) {
-        case 'nex:config':
+        case 'nexdev_watermark:config':
           // Ignore server pushes while an admin is actively editing.
           if (!editingRef.current) setConfig(mergeConfig(DEFAULT_CONFIG, d.config))
           break
-        case 'nex:visible':
+        case 'nexdev_watermark:visible':
           setVisible(!!d.visible)
           break
-        case 'nex:openPanel': {
+        case 'nexdev_watermark:openPanel': {
           const merged = mergeConfig(DEFAULT_CONFIG, d.config)
           baseline.current = merged
           setConfig(merged)
@@ -58,11 +58,11 @@ export default function App() {
           setPanelOpen(true)
           break
         }
-        case 'nex:closePanel':
+        case 'nexdev_watermark:closePanel':
           setPanelOpen(false)
           setEditMode(false)
           break
-        case 'nex:uploadResult':
+        case 'nexdev_watermark:uploadResult':
           if (d.ok && d.url) {
             setConfig((c) => ({ ...c, logoUrl: d.url, showLogo: true }))
             setUpload({ busy: false, ok: true, message: tRef.current('logo.uploaded') })
@@ -94,22 +94,22 @@ export default function App() {
     if (revert) setConfig(baseline.current)
     setPanelOpen(false)
     setEditMode(false)
-    nui('nex:closePanel')
+    nui('nexdev_watermark:closePanel')
   }
 
   const saveConfig = () => {
     baseline.current = config
-    nui('nex:saveConfig', { config })
+    nui('nexdev_watermark:saveConfig', { config })
     setPanelOpen(false)
     setEditMode(false)
-    nui('nex:closePanel')
+    nui('nexdev_watermark:closePanel')
   }
 
   const resetDefaults = () => setConfig(DEFAULT_CONFIG)
 
   const uploadLogo = (payload) => {
     setUpload({ busy: true, ok: false, message: '' })
-    nui('nex:uploadLogo', payload)
+    nui('nexdev_watermark:uploadLogo', payload)
   }
 
   // ---- Drag mode ----

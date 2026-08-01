@@ -24,11 +24,11 @@ export function useUiScale() {
 }
 
 // Presence helper for fast CSS fades (same pattern as nexdev_donatorsystem).
-// Keeps a node mounted briefly after `open` flips false so the .nex-fade-out
+// Keeps a node mounted briefly after `open` flips false so the .nexdev-fade-out
 // animation can play, then unmounts it. Pair with:
 //   const mounted = useFadePresence(open)
 //   if (!mounted) return null
-//   <div className={open ? 'nex-fade-in' : 'nex-fade-out'} />
+//   <div className={open ? 'nexdev-fade-in' : 'nexdev-fade-out'} />
 export function useFadePresence(open, outMs = 100) {
   const [mounted, setMounted] = useState(open)
   const timer = useRef(null)

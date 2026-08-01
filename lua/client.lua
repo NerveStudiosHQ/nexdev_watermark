@@ -37,13 +37,13 @@ local function pushVisible(force)
     local v = computeVisible()
     if force or v ~= lastVisible then
         lastVisible = v
-        SendNUIMessage({ action = 'nex:visible', visible = v })
+        SendNUIMessage({ action = 'nexdev_watermark:visible', visible = v })
     end
 end
 
 local function applyConfig(cfg)
     config = cfg or {}
-    SendNUIMessage({ action = 'nex:config', config = config })
+    SendNUIMessage({ action = 'nexdev_watermark:config', config = config })
     pushVisible(true)
 end
 
@@ -141,7 +141,7 @@ end)
 RegisterNetEvent('nexdev_watermark:openPanel', function(cfg)
     SetNuiFocus(true, true)
     SendNUIMessage({
-        action = 'nex:openPanel',
+        action = 'nexdev_watermark:openPanel',
         config = cfg or config,
         locale = L('ui'), -- every editor label, localized (locales/<Config.Locale>.json)
     })
@@ -151,12 +151,12 @@ end)
 -- NUI callbacks
 -- ---------------------------------------------------------------------------
 
-RegisterNUICallback('nex:closePanel', function(_, cb)
+RegisterNUICallback('nexdev_watermark:closePanel', function(_, cb)
     SetNuiFocus(false, false)
     cb('ok')
 end)
 
-RegisterNUICallback('nex:saveConfig', function(data, cb)
+RegisterNUICallback('nexdev_watermark:saveConfig', function(data, cb)
     SetNuiFocus(false, false)
     cb('ok')
     CreateThread(function()
@@ -171,7 +171,7 @@ RegisterNUICallback('nex:saveConfig', function(data, cb)
     end)
 end)
 
-RegisterNUICallback('nex:uploadLogo', function(data, cb)
+RegisterNUICallback('nexdev_watermark:uploadLogo', function(data, cb)
     cb('ok')
     CreateThread(function()
         local result = lib.callback.await('nexdev_watermark:uploadLogo', false, {
@@ -180,7 +180,7 @@ RegisterNUICallback('nex:uploadLogo', function(data, cb)
             base64 = data.base64,
         })
         SendNUIMessage({
-            action = 'nex:uploadResult',
+            action = 'nexdev_watermark:uploadResult',
             ok = result and result.ok or false,
             url = result and result.url or nil,
             message = result and result.message or nil, -- UI falls back to its localized default

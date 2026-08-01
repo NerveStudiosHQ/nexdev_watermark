@@ -186,7 +186,7 @@ export function Slider({ value, min, max, step, onChange, format, onDragStart })
           value={value}
           onChange={(e) => onChange(parseFloat(e.target.value))}
           onMouseDown={onDragStart}
-          className="nex-range absolute inset-0 w-full h-full"
+          className="nexdev-range absolute inset-0 w-full h-full"
         />
       </div>
       <span className="w-[56px] text-right text-[13px] font-medium text-[#c1c2c5] tabular-nums">
@@ -204,7 +204,7 @@ export function ColorField({ value, onChange }) {
           type="color"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="nex-color w-full h-full"
+          className="nexdev-color w-full h-full"
         />
       </div>
       <span className="w-[68px] text-[13px] font-medium text-[#909296] tabular-nums">{value}</span>
