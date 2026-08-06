@@ -108,6 +108,7 @@ export const theme = createTheme({
 
     SegmentedControl: SegmentedControl.extend({
       defaultProps: { color: 'dark.4', radius: 'md', fullWidth: true },
+      styles: { label: { paddingTop: 12, paddingBottom: 12 } },
     }),
 
     Switch: Switch.extend({
