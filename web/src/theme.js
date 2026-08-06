@@ -30,6 +30,8 @@ const NEX = Array.from({ length: 10 }, () => '#FFFFFF')
 
 export const FONT_STACK = 'Montserrat, system-ui, -apple-system, sans-serif'
 
+export const CONTROL_HEIGHT = 45
+
 export const theme = createTheme({
   fontFamily: FONT_STACK,
   fontFamilyMonospace: FONT_STACK,
@@ -92,7 +94,9 @@ export const theme = createTheme({
 
     Button: Button.extend({
       defaultProps: { radius: 'md' },
-      styles: { root: { fontWeight: 600, letterSpacing: '0.005em' } },
+      styles: {
+        root: { fontWeight: 600, letterSpacing: '0.005em', height: CONTROL_HEIGHT },
+      },
     }),
 
     NavLink: NavLink.extend({
@@ -108,7 +112,17 @@ export const theme = createTheme({
 
     SegmentedControl: SegmentedControl.extend({
       defaultProps: { color: 'dark.4', radius: 'md', fullWidth: true },
-      styles: { label: { paddingTop: 12, paddingBottom: 12 } },
+      styles: {
+        root: { height: CONTROL_HEIGHT },
+        label: {
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingTop: 0,
+          paddingBottom: 0,
+        },
+      },
     }),
 
     Switch: Switch.extend({
@@ -124,10 +138,12 @@ export const theme = createTheme({
 
     TextInput: TextInput.extend({
       defaultProps: { size: 'md' },
+      styles: { input: { height: CONTROL_HEIGHT, minHeight: CONTROL_HEIGHT } },
     }),
 
     ColorInput: ColorInput.extend({
       defaultProps: { size: 'md', format: 'hex', withEyeDropper: false },
+      styles: { input: { height: CONTROL_HEIGHT, minHeight: CONTROL_HEIGHT } },
     }),
 
     ScrollArea: ScrollArea.extend({

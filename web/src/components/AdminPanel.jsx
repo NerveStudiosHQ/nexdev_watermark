@@ -29,6 +29,7 @@ import {
 } from 'lucide-react'
 import { createT } from '../locale.js'
 import { useUiScale } from '../hooks.js'
+import { CONTROL_HEIGHT } from '../theme.js'
 import { Row, SettingsCard, ValueSlider } from './controls.jsx'
 
 function readFile(file) {
@@ -218,7 +219,7 @@ export default function AdminPanel({
               {TABS.map((tab) => (
                 <NavLink
                   key={tab.id}
-                  h={45}
+                  h={CONTROL_HEIGHT}
                   active={activeTab === tab.id}
                   c={activeTab === tab.id ? 'white' : 'dimmed'}
                   label={t(`tabs.${tab.id}`)}
