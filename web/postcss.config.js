@@ -1,4 +1,3 @@
-// Mantine's PostCSS setup (mixins + breakpoint variables used by its styles).
 export default {
   plugins: {
     'postcss-preset-mantine': {},

@@ -1,37 +1,29 @@
---[[ nexdev_watermark — configuration
-     Edit and restart the resource to apply. Everything visual (text, logo,
-     colors, position, size) is managed in game with the /watermark editor.
-]]
-
 Config = {}
 
--- Language for every notification and editor label. Add a language by copying
--- locales/en.json to locales/<code>.json, translating the values (keep the
--- keys), and setting the code here. Missing keys fall back to English.
+-- Language used for notifications and the editor UI.
+-- To add one: copy locales/en.json to locales/<code>.json, translate the values
+-- (leave the keys alone) and put the code here. Missing keys fall back to en.
 Config.Locale = 'en'
 
--- Chat command. Opens the editor in game; the console/RCON form supports
--- "show", "hide" and "reset" (e.g. "watermark hide").
+-- Chat command that opens the editor.
+-- From console/RCON you can also run: watermark show | hide | reset
 Config.Command = 'watermark'
 
--- Extra command names that behave exactly like Config.Command.
-Config.CommandAliases = { 'nexwm' }
-
--- ACE permission required to open the editor and change the watermark.
+-- ACE permission needed to open the editor and save changes.
 Config.ManageAce = 'nexdev_watermark.manage'
 
--- Group that automatically receives the permission when the resource starts.
--- Set to 'none' to manage the ACE yourself in your permissions config.
+-- Group that gets the ACE granted automatically on resource start.
+-- Set this to 'none' if you'd rather handle it in your own permissions file.
 Config.ManageGroup = 'group.admin'
 
 -- Hide the watermark while the pause menu is open.
 Config.HideInPauseMenu = true
 
--- Hide the watermark while the ox_inventory inventory is open.
+-- Hide the watermark while ox_inventory is open.
 Config.HideInInventory = true
 
--- txAdmin announcements: how long the watermark hides when one shows.
--- Duration = baseMs + (message length * perCharMs), clamped to min/max.
+-- How long the watermark hides for when txAdmin posts an announcement.
+-- Works out as baseMs + (message length * perCharMs), kept between minMs and maxMs.
 Config.AnnouncementHide = {
     baseMs = 2500,
     perCharMs = 90,

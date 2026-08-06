@@ -13,17 +13,6 @@ import {
   TextInput,
 } from '@mantine/core'
 
-// Overrides Mantine 9's default dark palette. The surface steps are kept
-// deliberately tight so the panel reads as one continuous dark sheet rather
-// than a stack of lighter grey boxes — separation comes from hairline borders,
-// not from lifting each layer. Nothing sits above #2C2E33, so no element ever
-// reads as light grey.
-//   dark.7 #1A1B1E  the whole chrome: header, sidebar, content, footer
-//   dark.6 #1E1F23  cards, inputs, default buttons — barely lifted off dark.7
-//   dark.5 #25262B  dividers, hover, active nav
-//   dark.4 #2C2E33  borders and the segmented indicator — the lightest surface
-//   dark.8 #141517  recessed wells (segmented control track)
-//   dark.0 #C1C2C5  text · dark.2 #909296 dimmed
 const DARK = [
   '#C1C2C5',
   '#A6A7AB',
@@ -37,9 +26,6 @@ const DARK = [
   '#101113',
 ]
 
-// The panel is strictly black and white, so the primary color is white at every
-// shade. `autoContrast` then flips text on filled surfaces to black, which is
-// what the filled Button and the checked Switch need.
 const NEX = Array.from({ length: 10 }, () => '#FFFFFF')
 
 export const FONT_STACK = 'Montserrat, system-ui, -apple-system, sans-serif'
@@ -49,15 +35,6 @@ export const theme = createTheme({
   fontFamilyMonospace: FONT_STACK,
   headings: { fontFamily: FONT_STACK, fontWeight: '600' },
 
-  // Two adjustments are baked into this scale:
-  //  1. Montserrat has a tall x-height and wide letterforms, so it reads about
-  //     one step larger than a neutral UI sans at the same pixel size.
-  //  2. The editor is sized up ~25% at its real layout size rather than with a
-  //     `zoom` multiplier, so nothing depends on CEF 103's legacy zoom.
-  //   xs 14  hints, slider readouts, subtitle
-  //   sm 16  row labels, nav, inputs, segmented control, buttons
-  //   md 18  body default
-  //   lg 20  panel title
   fontSizes: {
     xs: rem(14),
     sm: rem(16),
@@ -72,7 +49,6 @@ export const theme = createTheme({
     lg: '1.45',
     xl: '1.45',
   },
-  // Spacing and radius scale with the type so the whole panel stays in ratio.
   spacing: {
     xs: rem(12),
     sm: rem(15),
@@ -88,10 +64,6 @@ export const theme = createTheme({
     xl: rem(40),
   },
 
-  // Flat by design — every surface is defined by a hairline border, never by a
-  // drop shadow. Zeroing the whole scale also catches the shadows Mantine
-  // applies internally (Popover dropdown, Slider thumb while dragging), which a
-  // per-component `shadow` prop would not reach.
   shadows: {
     xs: 'none',
     sm: 'none',
@@ -105,8 +77,7 @@ export const theme = createTheme({
   primaryShade: 6,
   autoContrast: true,
 
-  defaultRadius: 'md', // 10px — the control radius, scaled with everything else
-  // NUI is mouse-only; focus rings would flash on every click in CEF.
+  defaultRadius: 'md',
   focusRing: 'never',
   cursorType: 'pointer',
 
@@ -128,8 +99,6 @@ export const theme = createTheme({
       styles: {
         root: {
           borderRadius: 'var(--mantine-radius-md)',
-          // Mantine's default active tint is rgba(white, .1), which washes out
-          // against the dark.8 sidebar. dark.5 is the panel's own hover grey.
           '--nl-bg': 'var(--mantine-color-dark-5)',
           '--nl-hover': 'var(--mantine-color-dark-5)',
         },
@@ -138,12 +107,10 @@ export const theme = createTheme({
     }),
 
     SegmentedControl: SegmentedControl.extend({
-      // dark.4 indicator on the dark.8 track, matching the old pill.
       defaultProps: { color: 'dark.4', radius: 'md', fullWidth: true },
     }),
 
     Switch: Switch.extend({
-      // No thumb indicator: the thumb is a solid dot in this design.
       defaultProps: { size: 'lg', color: 'nex', withThumbIndicator: false },
     }),
 
@@ -159,7 +126,6 @@ export const theme = createTheme({
     }),
 
     ColorInput: ColorInput.extend({
-      // CEF has no EyeDropper API, so the eye dropper button is always dead.
       defaultProps: { size: 'md', format: 'hex', withEyeDropper: false },
     }),
 

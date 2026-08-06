@@ -1,29 +1,13 @@
---[[ nexdev_watermark — server
-     - Holds the authoritative watermark config (persisted to data/config.json)
-     - Syncs config to every client (server-wide)
-     - Gates edits behind the ACE permission `nexdev_watermark.manage`
-     - Proxies logo uploads to FiveManage so the API key stays server-side
-     - Built on ox_lib: lib.callback, lib.addCommand, lib.print, lib.math,
-       notifications via ox_lib:notify
-
-     Convars:
-       set nexdev_manage_ace       "nexdev_watermark.manage"            -- ACE perm required to edit
-       set nexdev_manage_group     "group.admin"                     -- principal auto-granted the ACE ("none" to disable)
-       set nexdev_fivemanage_key   ""                                -- FiveManage API token
-       set nexdev_fivemanage_url   "https://api.fivemanage.com/api/image"
-]]
-
 local RESOURCE = cache.resource
-
 local DEFAULT_CONFIG = {
     enabled = true,
-    mode = 'logo', -- 'badge' = logo/monogram + text card; 'logo' = just the logo image
+    mode = 'logo',
     text = 'Nex',
     subText = 'nexdev_watermark',
     showText = true,
     showLogo = false,
     logoUrl = 'https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/ZEX-dev-banner-1000x1000-removebg-preview.png',
-    logoSize = 256, -- rendered height (px) in logo-only mode
+    logoSize = 256,
     xPct = 13.33333333333333,
     yPct = 14.81481481481481,
     scale = 1.0,
@@ -34,40 +18,30 @@ local DEFAULT_CONFIG = {
     blink = false,
     txHideDuration = 12000,
 }
-
 local config = {}
-
--- ---------------------------------------------------------------------------
--- Helpers
--- ---------------------------------------------------------------------------
-
 local function clampNum(v, lo, hi, fallback)
     v = tonumber(v)
     if v == nil then return fallback end
     return lib.math.clamp(v, lo, hi)
 end
-
 local function cleanStr(v, maxLen)
     if type(v) ~= 'string' then v = tostring(v or '') end
     if #v > maxLen then v = v:sub(1, maxLen) end
     return v
 end
 
--- Only allow http(s) urls (or empty) for logo images.
 local function cleanUrl(v)
     v = cleanStr(v, 512)
     if v == '' then return '' end
     if v:match('^https?://') then return v end
     return ''
 end
-
 local function toBool(v, fallback)
     if type(v) == 'boolean' then return v end
     if v == 'true' or v == 1 then return true end
     if v == 'false' or v == 0 then return false end
     return fallback
 end
-
 local function sanitize(base, patch)
     patch = patch or {}
     local function pick(key) if patch[key] ~= nil then return patch[key] else return base[key] end end
@@ -91,11 +65,9 @@ local function sanitize(base, patch)
         txHideDuration = clampNum(pick('txHideDuration'), 1000, 60000, DEFAULT_CONFIG.txHideDuration),
     }
 end
-
 local function saveConfig()
     SaveResourceFile(RESOURCE, 'data/config.json', json.encode(config, { indent = true }), -1)
 end
-
 local function loadConfig()
     local raw = LoadResourceFile(RESOURCE, 'data/config.json')
     local parsed = nil
@@ -105,15 +77,11 @@ local function loadConfig()
     end
     config = sanitize(DEFAULT_CONFIG, parsed)
 end
-
 local function isAllowed(src)
-    if src == 0 then return true end -- server console
+    if src == 0 then return true end
     local ace = GetConvar('nexdev_manage_ace', Config.ManageAce or 'nexdev_watermark.manage')
     return IsPlayerAceAllowed(src, ace)
 end
-
--- Auto-grant the manage ACE so admins work out of the box (ox_lib acl).
--- Set nexdev_manage_group "none" to manage the ACE yourself in permissions.cfg.
 local function grantManageAce()
     local principal = GetConvar('nexdev_manage_group', Config.ManageGroup or 'group.admin')
     if principal == '' or principal == 'none' then return end
@@ -123,11 +91,9 @@ local function grantManageAce()
         lib.print.info(('granted ace "%s" to %s'):format(ace, principal))
     end
 end
-
 local function broadcast()
     TriggerClientEvent('nexdev_watermark:syncConfig', -1, config)
 end
-
 local function notify(src, description, ntype)
     TriggerClientEvent('ox_lib:notify', src, {
         title = L('notify.title'),
@@ -135,10 +101,6 @@ local function notify(src, description, ntype)
         type = ntype or 'inform',
     })
 end
-
--- ---------------------------------------------------------------------------
--- FiveManage logo upload (multipart/form-data)
--- ---------------------------------------------------------------------------
 
 local b64chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 local function b64decode(data)
@@ -155,7 +117,6 @@ local function b64decode(data)
         return string.char(c)
     end))
 end
-
 local function awaitHttp(url, method, body, headers)
     local p = promise.new()
     PerformHttpRequest(url, function(status, respBody)
@@ -163,15 +124,9 @@ local function awaitHttp(url, method, body, headers)
     end, method, body, headers)
     return Citizen.Await(p)
 end
-
--- ---------------------------------------------------------------------------
--- Callbacks (lib.callback)
--- ---------------------------------------------------------------------------
-
 lib.callback.register('nexdev_watermark:getConfig', function()
     return config
 end)
-
 lib.callback.register('nexdev_watermark:saveConfig', function(source, patch)
     if not isAllowed(source) then
         notify(source, L('notify.no_permission_edit'), 'error')
@@ -182,17 +137,14 @@ lib.callback.register('nexdev_watermark:saveConfig', function(source, patch)
     broadcast()
     return true
 end)
-
 lib.callback.register('nexdev_watermark:uploadLogo', function(source, payload)
     if not isAllowed(source) then
         return { ok = false, message = L('notify.no_permission_upload') }
     end
-
     local key = GetConvar('nexdev_fivemanage_key', '')
     if key == '' then
         return { ok = false, message = L('upload.missing_key') }
     end
-
     local binary = b64decode(payload and payload.base64)
     if #binary == 0 then
         return { ok = false, message = L('upload.empty') }
@@ -215,12 +167,10 @@ lib.callback.register('nexdev_watermark:uploadLogo', function(source, payload)
         '--' .. boundary .. '--',
         '',
     }, '\r\n')
-
     local res = awaitHttp(url, 'POST', body, {
         ['Authorization'] = key,
         ['Content-Type'] = 'multipart/form-data; boundary=' .. boundary,
     })
-
     if res.status == 200 or res.status == 201 then
         local ok, resp = pcall(json.decode, res.body or '')
         local link = ok and resp and (resp.url or resp.link or (resp.data and resp.data.url)) or nil
@@ -232,25 +182,8 @@ lib.callback.register('nexdev_watermark:uploadLogo', function(source, payload)
     return { ok = false, message = L('upload.http_error', tostring(res.status)) }
 end)
 
--- ---------------------------------------------------------------------------
--- Command (lib.addCommand; name set in config.lua)
---   /<command>               — opens the config panel (in game)
---   <command> show|hide|reset — quick toggles (console/RCON, or in game with the ACE)
--- ---------------------------------------------------------------------------
-
 local COMMAND = (type(Config.Command) == 'string' and Config.Command ~= '') and Config.Command or 'watermark'
-
--- lib.addCommand accepts a list of names, so aliases share one handler.
-local commandNames = { COMMAND }
-if type(Config.CommandAliases) == 'table' then
-    for _, alias in ipairs(Config.CommandAliases) do
-        if type(alias) == 'string' and alias ~= '' and alias ~= COMMAND then
-            commandNames[#commandNames + 1] = alias
-        end
-    end
-end
-
-lib.addCommand(commandNames, {
+lib.addCommand(COMMAND, {
     help = 'Manage the watermark (no argument opens the config panel)',
     params = {
         { name = 'action', type = 'string', help = 'show | hide | reset', optional = true },
@@ -260,7 +193,6 @@ lib.addCommand(commandNames, {
         notify(source, L('notify.no_permission_manage'), 'error')
         return
     end
-
     local action = args.action and args.action:lower() or nil
 
     if action == nil then
@@ -271,7 +203,6 @@ lib.addCommand(commandNames, {
         end
         return
     end
-
     if action == 'show' then
         config.enabled = true
     elseif action == 'hide' then
@@ -286,7 +217,6 @@ lib.addCommand(commandNames, {
         end
         return
     end
-
     saveConfig()
     broadcast()
     if source == 0 then
@@ -298,23 +228,16 @@ lib.addCommand(commandNames, {
     end
 end)
 
--- ---------------------------------------------------------------------------
--- txAdmin relay: txAdmin:events:* only fire on the server, so forward them
--- to the clients that need to hide the watermark.
--- ---------------------------------------------------------------------------
-
 AddEventHandler('txAdmin:events:announcement', function(eventData)
     local message = type(eventData) == 'table' and eventData.message or eventData
     TriggerClientEvent('nexdev_watermark:txAnnouncement', -1, message)
 end)
-
 AddEventHandler('txAdmin:events:playerDirectMessage', function(eventData)
     if type(eventData) ~= 'table' then return end
     local target = tonumber(eventData.target)
     if not target then return end
     TriggerClientEvent('nexdev_watermark:txDirectMessage', target)
 end)
-
 AddEventHandler('onResourceStart', function(res)
     if res ~= RESOURCE then return end
     loadConfig()

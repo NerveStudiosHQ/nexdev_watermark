@@ -9,40 +9,34 @@ import DragToolbar from './components/DragToolbar.jsx'
 
 export default function App() {
   const [config, setConfig] = useState(DEFAULT_CONFIG)
-  const [visible, setVisible] = useState(isBrowser) // preview visible in browser
+  const [visible, setVisible] = useState(isBrowser)
   const [panelOpen, setPanelOpen] = useState(false)
   const [editMode, setEditMode] = useState(false)
-  const [moving, setMoving] = useState(false) // watermark is being dragged right now
+  const [moving, setMoving] = useState(false)
   const [upload, setUpload] = useState({ busy: false, ok: false, message: '' })
 
-  // Localized editor strings, shipped by the Lua client with nexdev_watermark:openPanel.
   const [uiLocale, setUiLocale] = useState(null)
   const t = useMemo(() => createT(uiLocale), [uiLocale])
   const tRef = useRef(t)
   tRef.current = t
 
-  // Baseline to restore when an admin cancels; and a guard so live server
-  // syncs don't clobber an admin mid-edit.
   const baseline = useRef(DEFAULT_CONFIG)
   const editingRef = useRef(false)
   editingRef.current = panelOpen || editMode
 
   const patch = useCallback((p) => setConfig((c) => clampConfig({ ...c, ...p })), [])
 
-  // ---- Dev preview: open the panel in a plain browser so the UI is visible ----
   useEffect(() => {
     if (!isBrowser) return
     baseline.current = DEFAULT_CONFIG
     setPanelOpen(true)
   }, [])
 
-  // ---- Messages from the Lua client ----
   useEffect(() => {
     const onMessage = (e) => {
       const d = e.data || {}
       switch (d.action) {
         case 'nexdev_watermark:config':
-          // Ignore server pushes while an admin is actively editing.
           if (!editingRef.current) setConfig(mergeConfig(DEFAULT_CONFIG, d.config))
           break
         case 'nexdev_watermark:visible':
@@ -78,7 +72,6 @@ export default function App() {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
-  // ---- ESC closes panel / cancels drag ----
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape') return
@@ -89,7 +82,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  // ---- Panel actions ----
   const closePanel = (revert) => {
     if (revert) setConfig(baseline.current)
     setPanelOpen(false)
@@ -112,7 +104,6 @@ export default function App() {
     nui('nexdev_watermark:uploadLogo', payload)
   }
 
-  // ---- Drag mode ----
   const enterDrag = () => {
     setPanelOpen(false)
     setEditMode(true)
@@ -126,15 +117,11 @@ export default function App() {
         logoSize: config.logoSize,
         scale: config.scale,
       }
-    else setMoving(false) // never leave the toolbar dimmed after drag mode ends
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    else setMoving(false)
   }, [editMode])
 
   const onDragMove = (xPct, yPct) => patch({ xPct, yPct })
 
-  // Scroll wheel while in drag mode resizes the watermark: logo height in
-  // logo-only mode, badge scale otherwise. Ranges match the panel sliders so
-  // they never receive an out-of-range value.
   const onDragResize = (steps) => {
     setConfig((c) => {
       if (c.mode === 'logo') {
@@ -162,7 +149,6 @@ export default function App() {
       className={isBrowser ? 'browser-bg' : undefined}
       style={{ position: 'relative', height: '100%', width: '100%' }}
     >
-      {/* Always mounted so visibility changes fade instead of popping */}
       <Watermark
         config={config}
         shown={showWatermark}
@@ -173,7 +159,6 @@ export default function App() {
         onDragState={setMoving}
       />
 
-      {/* Mantine Transition owns the toolbar / panel enter + exit fades. */}
       <Transition mounted={editMode} transition="fade" duration={180} exitDuration={100}>
         {(styles) => (
           <DragToolbar t={t} onSave={saveDrag} onCancel={cancelDrag} dimmed={moving} style={styles} />
@@ -186,7 +171,6 @@ export default function App() {
             config={config}
             t={t}
             set={patch}
-            // Stop catching clicks the moment the fade-out starts.
             style={panelOpen ? styles : { ...styles, pointerEvents: 'none' }}
             onSave={saveConfig}
             onReset={resetDefaults}

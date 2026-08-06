@@ -1,14 +1,3 @@
--- ════════════════════════════════════════════════════════════════════════════
---   nexdev_watermark — Localization
--- ════════════════════════════════════════════════════════════════════════════
---   Loads locales/<Config.Locale>.json and exposes a global L(key, ...) used
---   throughout the resource. English (en) is always loaded as the fallback so
---   any key missing from a translation still resolves to readable text.
---
---   Add a language by dropping a new locales/<code>.json next to en.json and
---   pointing Config.Locale at its code.
--- ════════════════════════════════════════════════════════════════════════════
-
 local Locale_Active   = {}
 local Locale_Fallback = {}
 
@@ -32,7 +21,6 @@ if not Locale_Active then
     Locale_Active = Locale_Fallback
 end
 
--- Resolve a dot-separated key ("ui.tabs.general") against a decoded table.
 local function Lookup(tbl, key)
     local node = tbl
     for part in string.gmatch(key, "[^.]+") do
@@ -42,12 +30,6 @@ local function Lookup(tbl, key)
     return node
 end
 
--- Global translation accessor.
---   L("notify.saved")     → localized string
---   L("notify.usage", c)  → string.format on extra args
---   L("ui")               → { tabs = { ... }, ... }   (raw value passthrough)
--- Missing keys fall back to English, then to the key string itself so nothing
--- ever renders as nil.
 function L(key, ...)
     local val = Lookup(Locale_Active, key)
     if val == nil then val = Lookup(Locale_Fallback, key) end

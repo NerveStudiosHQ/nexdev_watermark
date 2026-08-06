@@ -2,11 +2,6 @@ import { Box, Button, Group, Paper, Stack, Text } from '@mantine/core'
 import { createT } from '../locale.js'
 import { useUiScale } from '../hooks.js'
 
-// Floating toolbar shown while an admin is dragging the watermark.
-// While the watermark is actively being dragged it fades out of the way.
-// The outer wrapper owns centering and the entrance/exit fade handed down by
-// App's Transition; the zoom layer owns resolution scaling (zoom, not a
-// transform, keeps text crisp).
 export default function DragToolbar({ t = createT(null), onSave, onCancel, dimmed, style }) {
   const uiScale = useUiScale()
   return (

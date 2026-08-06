@@ -33,7 +33,6 @@ permissions config.
 Basic options live in `lua/config.lua` (restart the resource to apply):
 
 - `Config.Command` — the chat command (default `watermark`).
-- `Config.CommandAliases` — extra names for the same command (default `{ 'nexwm' }`).
 - `Config.ManageAce` — the permission required to edit the watermark.
 - `Config.ManageGroup` — group auto-granted the permission (`'none'` to disable).
 - `Config.HideInPauseMenu` / `Config.HideInInventory` — auto-hide toggles.
@@ -53,7 +52,7 @@ fall back to English.
 
 ## Usage
 
-- **`/watermark`** (or your `Config.Command`; `/nexwm` still works as an alias) — opens the admin editor
+- **`/watermark`** (or your `Config.Command`) — opens the admin editor
   (requires the permission above).
   - Two display modes: **Logo with text** (badge card) or **Logo only**
     (just the image at a fixed pixel height, width keeps the aspect ratio).

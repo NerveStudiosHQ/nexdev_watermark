@@ -1,8 +1,3 @@
-// UI strings with English defaults. The game client ships the localized `ui`
-// subtree of locales/<Config.Locale>.json together with nexdev_watermark:openPanel; any key
-// missing from a translation falls back to these values so the editor never
-// renders an empty label (and the browser preview works without the game).
-
 export const UI_DEFAULTS = {
   title: 'Watermark Editor',
   subtitle: 'Customize your server’s watermark and where it sits',
@@ -74,7 +69,6 @@ function lookup(obj, path) {
   return path.split('.').reduce((node, key) => (node && typeof node === 'object' ? node[key] : undefined), obj)
 }
 
-/** Returns t(key): localized string, falling back to English, then the key. */
 export function createT(overrides) {
   return (key) => {
     const o = overrides ? lookup(overrides, key) : undefined

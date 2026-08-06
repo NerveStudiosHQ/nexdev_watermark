@@ -1,21 +1,9 @@
-/* Montserrat, loaded from Google Fonts (no bundled font files). The @import
-   must stay at the top of the file to remain a valid CSS import. */
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
 
-/* Mantine's baseline sets `color-scheme: dark` on the root. Chromium then
-   paints the page CANVAS with the dark UA base color (#121212) even when html,
-   body and #root are all transparent — in game that is a full-screen dark box
-   over the world. Mantine's own dark styling comes from the
-   data-mantine-color-scheme attribute, not from this property (it feeds nothing
-   else), so clearing it costs nothing and restores a see-through canvas. */
 :root,
 :host {
   color-scheme: normal;
 }
-
-/* NUI page: transparent so the game world shows behind the overlay. Mantine's
-   baseline paints the body with --mantine-color-body, so this has to undo it.
-   The dev-only vignette is applied via .browser-bg in browser preview. */
 html,
 body,
 #root {
@@ -27,18 +15,15 @@ body,
   background-color: transparent;
   overflow: hidden;
 }
-
 body {
   font-family: var(--mantine-font-family);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;
 }
-
 .browser-bg {
   background: radial-gradient(ellipse 70% 55% at 50% 42%, #0e0e0e 0%, #000000 72%);
 }
-
 ::-webkit-scrollbar {
   width: 4px;
 }
@@ -49,27 +34,16 @@ body {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 2px;
 }
-
-/* Switch: white track when on, so the thumb has to flip to near-black. Mantine
-   keeps the thumb white in both states, which would be invisible here. */
 .mantine-Switch-input:checked + .mantine-Switch-track .mantine-Switch-thumb {
   background-color: var(--mantine-color-dark-9);
 }
-
-/* Off state defaults to dark.5, which is nearly invisible against the dark.6
-   card now that the surfaces are unified. dark.4 keeps the track readable
-   without introducing a lighter grey than the borders already use. The checked
-   rule is more specific, so the "on" track stays white. */
 .mantine-Switch-track {
   --switch-bg: var(--mantine-color-dark-4);
 }
-
-/* Text inputs read as placeholders-on-dark rather than Mantine's grey. */
 .mantine-TextInput-input::placeholder,
 .mantine-ColorInput-input::placeholder {
   color: rgba(255, 255, 255, 0.32);
 }
-
 @keyframes nexBlink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
@@ -77,9 +51,6 @@ body {
 .nexdev-blink {
   animation: nexBlink 1.4s ease-in-out infinite;
 }
-
-/* Watermark fade-in. Opacity-only keyframes are compositor-friendly in FiveM's
-   CEF, and the lack of a fill mode lets inline opacity take over afterwards. */
 @keyframes nexFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }

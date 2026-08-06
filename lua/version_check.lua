@@ -1,21 +1,3 @@
--- ===========================================================================
--- NEX.dev | Version Check
--- ===========================================================================
--- Drop-in, server-side update notifier for NEX.dev scripts.
--- Compares the local fxmanifest `version` against the manifest hosted in
--- the public `nex-dev-org/versions` repo (one JSON file per script).
---
--- Remote URL resolved at runtime:
---   https://raw.githubusercontent.com/nex-dev-org/versions/main/<resource>.json
---
--- Expected JSON shape:
---   {
---       "version": "1.0.2",
---       "release_date": { "day": 28, "month": 5, "year": 2026 },
---       "notes": "Short summary of what changed."
---   }
--- ===========================================================================
-
 local CONFIG = {
     github_org    = 'nex-dev-org',
     versions_repo = 'versions',

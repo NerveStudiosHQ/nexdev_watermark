@@ -1,16 +1,11 @@
-// Shared default config. Mirrors config.json on the Lua side.
-// Position (xPct/yPct) is the CENTER of the watermark as a percentage of the
-// viewport, which makes drag-to-move intuitive and resolution independent.
 export const DEFAULT_CONFIG = {
   enabled: true,
-  // 'badge' = logo/monogram + text card; 'logo' = just the logo image
   mode: 'logo',
   text: 'Nex',
   subText: 'nexdev_watermark',
   showText: true,
   showLogo: false,
   logoUrl: 'https://r2.fivemanage.com/R7IAid9kRm2Lfcw4iVs2o/ZEX-dev-banner-1000x1000-removebg-preview.png',
-  // Rendered height (px) of the image in logo-only mode; width keeps aspect.
   logoSize: 256,
   xPct: 13.33333333333333,
   yPct: 14.81481481481481,
@@ -20,7 +15,6 @@ export const DEFAULT_CONFIG = {
   accent2: '#22d3ee',
   rounded: 20,
   blink: false,
-  // How long (ms) to hide the watermark when a txAdmin announcement / DM shows.
   txHideDuration: 12000,
 }
 

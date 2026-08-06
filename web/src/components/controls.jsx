@@ -1,11 +1,6 @@
 import { Children, Fragment, isValidElement } from 'react'
 import { Divider, Group, Paper, Slider, Stack, Text } from '@mantine/core'
 
-// Small building blocks composed from Mantine primitives. Icons come from
-// lucide-react and are imported per-icon where they are used, so only the
-// handful this panel needs ends up in the bundle.
-
-/** Paper surface holding a group of rows, separated by Mantine Dividers. */
 export function SettingsCard({ children, ...props }) {
   const rows = Children.toArray(children).filter(isValidElement)
   return (
@@ -20,7 +15,6 @@ export function SettingsCard({ children, ...props }) {
   )
 }
 
-/** Label + description on the left, control on the right. */
 export function Row({ label, hint, children }) {
   return (
     <Group justify="space-between" wrap="nowrap" gap="md" py={11} mih={62}>
@@ -41,7 +35,6 @@ export function Row({ label, hint, children }) {
   )
 }
 
-/** Mantine Slider with the formatted value pinned to its right. */
 export function ValueSlider({ value, min, max, step, onChange, format, onDragStart }) {
   return (
     <Group gap="sm" wrap="nowrap">
@@ -54,7 +47,6 @@ export function ValueSlider({ value, min, max, step, onChange, format, onDragSta
         onChange={onChange}
         onMouseDown={onDragStart}
       />
-      {/* Fixed width + tabular figures so the track never shifts as digits change */}
       <Text size="xs" fw={500} ta="right" w={60} style={{ fontVariantNumeric: 'tabular-nums' }}>
         {format ? format(value) : value}
       </Text>

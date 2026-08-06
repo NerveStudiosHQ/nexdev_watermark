@@ -31,8 +31,6 @@ import { createT } from '../locale.js'
 import { useUiScale } from '../hooks.js'
 import { Row, SettingsCard, ValueSlider } from './controls.jsx'
 
-// Reads a File as a base64 payload we can hand to the Lua server for the
-// FiveManage upload (keeps the API key server-side).
 function readFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -41,7 +39,6 @@ function readFile(file) {
       resolve({
         name: file.name,
         mime: file.type || 'image/png',
-        // strip the "data:<mime>;base64," prefix
         base64: result.slice(result.indexOf(',') + 1),
       })
     }
@@ -58,8 +55,6 @@ const TABS = [
   { id: 'position', Icon: Move },
 ]
 
-// Mantine Transition definitions for the tab/mode content swap: content enters
-// from below and leaves upwards, so the object in use depends on the phase.
 const SLIDE_IN = {
   in: { opacity: 1, transform: 'translateY(0)' },
   out: { opacity: 0, transform: 'translateY(14px)' },
@@ -70,13 +65,9 @@ const SLIDE_OUT = {
   out: { opacity: 0, transform: 'translateY(-10px)' },
   transitionProperty: 'opacity, transform',
 }
-// The exit animation finishes just before the content is swapped, so the two
-// timers never race over the same node.
 const EXIT_MS = 140
 const SWAP_MS = 150
 
-// The only thing separating header / sidebar / footer now that every surface
-// shares one fill, so it uses the lightest step in the palette.
 const BORDER = '1px solid var(--mantine-color-dark-4)'
 
 export default function AdminPanel({
@@ -95,17 +86,10 @@ export default function AdminPanel({
   const resetFileRef = useRef(null)
   const uiScale = useUiScale()
 
-  // Popovers (ColorInput's picker) render into this element rather than the
-  // document body: it is inside the resolution-scale layer, so the dropdown
-  // scales with the panel, but outside the ScrollArea, so it is never clipped.
   const [popoverTarget, setPopoverTarget] = useState(null)
 
-  // Tab switching runs in two phases: the sidebar highlights the target
-  // immediately, the old content plays its exit animation, then the content
-  // swaps and plays the entrance. targetRef always holds the latest click so
-  // rapid switching settles on the right tab.
-  const [activeTab, setActiveTab] = useState('general') // sidebar highlight
-  const [shownTab, setShownTab] = useState('general') // rendered content
+  const [activeTab, setActiveTab] = useState('general')
+  const [shownTab, setShownTab] = useState('general')
   const [tabAnim, setTabAnim] = useState('in')
   const targetRef = useRef('general')
 
@@ -122,9 +106,6 @@ export default function AdminPanel({
 
   const logoOnly = config.mode === 'logo'
 
-  // The display-mode switch animates like a tab change: the segmented pill
-  // and the live watermark react immediately, while the dependent content
-  // below plays exit/entrance animations around the swap.
   const [shownMode, setShownMode] = useState(config.mode || 'badge')
   const [modeAnim, setModeAnim] = useState('in')
   const modeTargetRef = useRef(null)
@@ -136,7 +117,6 @@ export default function AdminPanel({
     const firstSwitch = modeTargetRef.current === null
     modeTargetRef.current = v
     setModeAnim('out')
-    // Scroll home during the exit so the shorter content never jumps.
     viewportRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
     if (firstSwitch) {
       setTimeout(() => {
@@ -147,14 +127,11 @@ export default function AdminPanel({
     }
   }
 
-  // External mode changes (reset defaults, panel reopen) snap the content.
   useEffect(() => {
     if (modeTargetRef.current) return
     setShownMode(config.mode || 'badge')
   }, [config.mode])
 
-  // Peek: while a slider is being dragged the panel fades out so the live
-  // watermark is fully visible; it returns solid on release.
   const [peek, setPeek] = useState(false)
   const startPeek = () => setPeek(true)
   useEffect(() => {
@@ -172,7 +149,6 @@ export default function AdminPanel({
     if (!file) return
     const payload = await readFile(file)
     onUploadLogo(payload)
-    // Let the same file be picked again after a failed upload.
     resetFileRef.current?.()
   }
 
@@ -183,10 +159,6 @@ export default function AdminPanel({
   }
 
   return (
-    // The panel is laid out at 1080p-reference pixels; zoom on the overlay
-    // wrapper keeps it the same relative size on every game resolution. Zoom
-    // (not a transform) so text re-rasterizes at the final size instead of
-    // being stretched blurry.
     <Box
       ref={setPopoverTarget}
       p="lg"
@@ -216,7 +188,6 @@ export default function AdminPanel({
           transition: 'opacity 200ms ease',
         }}
       >
-        {/* Header — title block on the left, close button on the right */}
         <Group
           justify="space-between"
           wrap="nowrap"
@@ -224,9 +195,6 @@ export default function AdminPanel({
           px="lg"
           style={{ borderBottom: BORDER, flexShrink: 0 }}
         >
-          {/* Bare outline mark — no tile, no border. Sized so its left edge sits
-              on the sidebar's icon column (25px) and the title starts exactly
-              where the nav labels do (25 + 22 + 13 = 60px). */}
           <Group gap={13} wrap="nowrap" miw={0}>
             <Droplet size={22} strokeWidth={1.75} color="var(--mantine-color-white)" />
             <Stack gap={2} miw={0}>
@@ -240,14 +208,9 @@ export default function AdminPanel({
           </Group>
           <CloseButton size="lg" radius="md" c="dimmed" onClick={onClose} />
         </Group>
-
-        {/* Body */}
         <Flex flex={1} mih={0}>
-          {/* Sidebar */}
           <Box
             w={245}
-            // 10 + NavLink's 15px inline padding = 25, the same left inset the
-            // header, content and footer use. One column all the way down.
             p={10}
             style={{ flexShrink: 0, borderRight: BORDER }}
           >
@@ -265,8 +228,6 @@ export default function AdminPanel({
               ))}
             </Stack>
           </Box>
-
-          {/* Content */}
           <Flex direction="column" flex={1} miw={0}>
             <ScrollArea flex={1} mih={0} viewportRef={viewportRef} offsetScrollbars="y">
               <Transition
@@ -305,7 +266,6 @@ export default function AdminPanel({
                         </Row>
                       </SettingsCard>
                     )}
-
                     {shownTab === 'display' && (
                       <>
                         <SegmentedControl
@@ -370,7 +330,6 @@ export default function AdminPanel({
                         </Transition>
                       </>
                     )}
-
                     {shownTab === 'logo' && (
                       <SettingsCard>
                         <Row label={t('logo.url')}>
@@ -423,7 +382,6 @@ export default function AdminPanel({
                         ) : null}
                       </SettingsCard>
                     )}
-
                     {shownTab === 'style' && (
                       <>
                         <SettingsCard>
@@ -485,7 +443,6 @@ export default function AdminPanel({
                         )}
                       </>
                     )}
-
                     {shownTab === 'position' && (
                       <>
                         <SettingsCard>
@@ -531,8 +488,6 @@ export default function AdminPanel({
                 )}
               </Transition>
             </ScrollArea>
-
-            {/* Footer */}
             <Group
               justify="space-between"
               wrap="nowrap"
