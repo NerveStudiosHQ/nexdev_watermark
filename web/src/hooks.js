@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // All pixel sizes in the UI (logoSize, badge dimensions, panel layout) are
 // authored against a 1080p screen. Scaling everything by viewportHeight/1080
@@ -23,20 +23,12 @@ export function useUiScale() {
   return scale
 }
 
-// Presence helper for fast CSS fades (same pattern as nexdev_donatorsystem).
-// Keeps a node mounted briefly after `open` flips false so the .nexdev-fade-out
-// animation can play, then unmounts it. Pair with:
-//   const mounted = useFadePresence(open)
-//   if (!mounted) return null
-//   <div className={open ? 'nexdev-fade-in' : 'nexdev-fade-out'} />
-export function useFadePresence(open, outMs = 100) {
-  const [mounted, setMounted] = useState(open)
-  const timer = useRef(null)
-  useEffect(() => {
-    clearTimeout(timer.current)
-    if (open) setMounted(true)
-    else timer.current = setTimeout(() => setMounted(false), outMs)
-    return () => clearTimeout(timer.current)
-  }, [open, outMs])
-  return mounted
-}
+// NOTE: do not add a magnification multiplier on top of useUiScale(). At 1080p
+// — what most players run — the resolution scale is exactly 1, so the `zoom`
+// layer is skipped entirely and the UI lays out natively. Multiplying it forces
+// zoom on at every resolution, and FiveM's CEF 103 uses Chromium's *legacy*
+// zoom implementation, which distorts the result (it renders correctly in a
+// modern desktop browser, so this does not show up in preview).
+//
+// To resize the editor, change its real layout sizes instead: theme.fontSizes /
+// spacing / radius in theme.js, and the explicit px dimensions in AdminPanel.

@@ -1,12 +1,20 @@
-/* Exo, loaded from Google Fonts (no bundled font files). The @import must
-   stay above the Tailwind directives so it ends up first in the emitted CSS. */
-@import url("https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,100..900;1,100..900&display=swap");
+/* Montserrat, loaded from Google Fonts (no bundled font files). The @import
+   must stay at the top of the file to remain a valid CSS import. */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Mantine's baseline sets `color-scheme: dark` on the root. Chromium then
+   paints the page CANVAS with the dark UA base color (#121212) even when html,
+   body and #root are all transparent — in game that is a full-screen dark box
+   over the world. Mantine's own dark styling comes from the
+   data-mantine-color-scheme attribute, not from this property (it feeds nothing
+   else), so clearing it costs nothing and restores a see-through canvas. */
+:root,
+:host {
+  color-scheme: normal;
+}
 
-/* NUI page: transparent so the game world shows behind the overlay.
+/* NUI page: transparent so the game world shows behind the overlay. Mantine's
+   baseline paints the body with --mantine-color-body, so this has to undo it.
    The dev-only vignette is applied via .browser-bg in browser preview. */
 html,
 body,
@@ -16,11 +24,12 @@ body,
   width: 100%;
   height: 100%;
   background: transparent;
+  background-color: transparent;
   overflow: hidden;
 }
 
 body {
-  font-family: "Exo", system-ui, sans-serif;
+  font-family: var(--mantine-font-family);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;
@@ -28,14 +37,6 @@ body {
 
 .browser-bg {
   background: radial-gradient(ellipse 70% 55% at 50% 42%, #0e0e0e 0%, #000000 72%);
-}
-
-input::placeholder {
-  color: rgba(255, 255, 255, 0.32);
-}
-input:focus,
-select:focus {
-  outline: none;
 }
 
 ::-webkit-scrollbar {
@@ -49,50 +50,24 @@ select:focus {
   border-radius: 2px;
 }
 
-/* Range input rendered on top of a custom gradient-fill track (drawn by the
-   Slider component). The native track is invisible; only the thumb shows.
-   FiveM CEF is WebKit, so only the -webkit-* parts matter in game. */
-input[type="range"].nexdev-range {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-}
-input[type="range"].nexdev-range::-webkit-slider-runnable-track {
-  height: 16px;
-  background: transparent;
-}
-input[type="range"].nexdev-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 0;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid #1a1b1e;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-  transition: transform 0.12s ease;
-}
-input[type="range"].nexdev-range::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
+/* Switch: white track when on, so the thumb has to flip to near-black. Mantine
+   keeps the thumb white in both states, which would be invisible here. */
+.mantine-Switch-input:checked + .mantine-Switch-track .mantine-Switch-thumb {
+  background-color: var(--mantine-color-dark-9);
 }
 
-/* Hide the native color input chrome so only the swatch shows. */
-input[type="color"].nexdev-color {
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
+/* Off state defaults to dark.5, which is nearly invisible against the dark.6
+   card now that the surfaces are unified. dark.4 keeps the track readable
+   without introducing a lighter grey than the borders already use. The checked
+   rule is more specific, so the "on" track stays white. */
+.mantine-Switch-track {
+  --switch-bg: var(--mantine-color-dark-4);
 }
-input[type="color"].nexdev-color::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-input[type="color"].nexdev-color::-webkit-color-swatch {
-  border: none;
-  border-radius: 6px;
+
+/* Text inputs read as placeholders-on-dark rather than Mantine's grey. */
+.mantine-TextInput-input::placeholder,
+.mantine-ColorInput-input::placeholder {
+  color: rgba(255, 255, 255, 0.32);
 }
 
 @keyframes nexBlink {
@@ -103,50 +78,12 @@ input[type="color"].nexdev-color::-webkit-color-swatch {
   animation: nexBlink 1.4s ease-in-out infinite;
 }
 
-/* Fast fades (same as nexdev_donatorsystem): opacity-only keyframes are
-   compositor-friendly in FiveM's CEF. fade-in has no fill so inline opacity
-   styles regain control afterwards; fade-out holds its end state until the
-   node unmounts (paired with useFadePresence). */
+/* Watermark fade-in. Opacity-only keyframes are compositor-friendly in FiveM's
+   CEF, and the lack of a fill mode lets inline opacity take over afterwards. */
 @keyframes nexFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 .nexdev-fade-in {
   animation: nexFadeIn 120ms ease-out;
-}
-
-@keyframes nexFadeOut {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-.nexdev-fade-out {
-  animation: nexFadeOut 100ms ease-in forwards;
-}
-
-/* Tab switch: outgoing content slides up and fades, incoming slides in from
-   below. The panel swaps content between the two phases (state-driven). */
-@keyframes nexTabIn {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.nexdev-tab-in {
-  animation: nexTabIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes nexTabOut {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-10px); }
-}
-.nexdev-tab-out {
-  animation: nexTabOut 0.14s ease-in forwards;
-}
-
-/* Horizontal centering lives on the toolbar's wrapper (which also applies the
-   resolution scale), so the entrance only animates the vertical drop. */
-@keyframes nexToolbarIn {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.nexdev-toolbar-in {
-  animation: nexToolbarIn 0.18s ease-out;
 }

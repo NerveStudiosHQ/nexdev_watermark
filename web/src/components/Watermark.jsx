@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Box, Center, Group, Image, Stack, Text } from '@mantine/core'
 import { useUiScale } from '../hooks.js'
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
@@ -122,124 +123,158 @@ export default function Watermark({ config, shown = true, editMode, onMove, onMo
   const top = bounds ? clamp(config.yPct, bounds.minY, bounds.maxY) : config.yPct
 
   return (
-    <div
+    <Box
       ref={ref}
       onMouseDown={startDrag}
-      className={[
-        // z-50 keeps the watermark above the admin panel while editing —
-        // it stays click-through, so it never blocks the controls beneath.
-        'absolute z-50',
-        editMode ? 'cursor-grab ring-2 ring-white/70' : 'pointer-events-none',
-        // Blink pauses while hidden so the opacity fade is not overridden.
-        config.blink && !editMode && shown ? 'nexdev-blink' : '',
-      ].join(' ')}
+      // Blink pauses while hidden so the opacity fade is not overridden.
+      className={config.blink && !editMode && shown ? 'nexdev-blink' : undefined}
       style={{
+        position: 'absolute',
+        // A high z-index keeps the watermark above the admin panel while
+        // editing — it stays click-through, so it never blocks the controls.
+        zIndex: 300,
         left: `${left}%`,
         top: `${top}%`,
         transform: 'translate(-50%, -50%)',
         opacity: shown ? config.opacity : 0,
         transition: 'opacity 400ms ease',
+        cursor: editMode ? 'grab' : undefined,
+        pointerEvents: editMode ? 'auto' : 'none',
+        boxShadow: editMode ? '0 0 0 2px rgba(255, 255, 255, 0.7)' : undefined,
         // Matches the zoomed content radius so the edit-mode ring hugs it.
         borderRadius: `${config.rounded * renderScale}px`,
       }}
     >
       {/* Logo-only sizes via logoSize, so the badge scale does not apply. */}
-      <div style={{ zoom: renderScale }}>
-      {logoOnly ? (
-        /* Bare image — no card, border, or shadow, like a broadcast watermark.
-           Falls back to the monogram tile until a logo URL is set. */
-        logoSrc ? (
-          <img
-            src={logoSrc}
-            alt=""
-            draggable={false}
-            onLoad={() => measureRef.current()}
-            className="nexdev-fade-in block max-w-none"
-            style={{
-              height: `${config.logoSize}px`,
-              width: 'auto',
-              borderRadius: `${config.rounded}px`,
-            }}
-          />
-        ) : (
-          <div
-            className="nexdev-fade-in flex items-center justify-center font-bold text-white"
-            style={{
-              height: `${config.logoSize}px`,
-              width: `${config.logoSize}px`,
-              fontSize: `${Math.round(config.logoSize * 0.34)}px`,
-              borderRadius: `${config.rounded}px`,
-              background: accentGrad,
-            }}
-          >
-            {(config.text || 'N').slice(0, 2)}
-          </div>
-        )
-      ) : (
-        <div
-          className={`nexdev-fade-in relative flex items-center gap-3 overflow-hidden border border-white/[0.08] text-white p-2.5 ${
-            config.showText ? 'pr-[18px]' : ''
-          }`}
-          style={{
-            borderRadius: `${config.rounded}px`,
-            // No backdrop-filter — FiveM CEF renders it as an opaque black box.
-            background:
-              'linear-gradient(160deg, rgba(22,22,27,0.94) 0%, rgba(10,10,12,0.96) 60%, rgba(14,14,17,0.94) 100%)',
-            boxShadow: `0 12px 40px rgba(0,0,0,0.55), 0 4px 24px ${config.accent}30, inset 0 1px 0 rgba(255,255,255,0.06)`,
-          }}
-        >
-          {/* Soft sheen across the top of the card */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: 'linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 45%)',
-            }}
-          />
-
-          {/* Logo keeps its aspect ratio — 40px tall, wide logos grow up to
-              160px instead of being cropped into a square. Falls back to the
-              monogram tile when no URL is set. */}
-          {config.showLogo && logoSrc ? (
-            <img
+      <Box style={{ zoom: renderScale }}>
+        {logoOnly ? (
+          /* Bare image — no card, border, or shadow, like a broadcast watermark.
+             Falls back to the monogram tile until a logo URL is set. */
+          logoSrc ? (
+            <Image
+              className="nexdev-fade-in"
               src={logoSrc}
               alt=""
               draggable={false}
               onLoad={() => measureRef.current()}
-              className="relative h-10 w-auto max-w-[160px] flex-shrink-0 object-contain"
-              style={{ borderRadius: `${tileRadius}px` }}
+              h={config.logoSize}
+              w="auto"
+              fit="contain"
+              radius={config.rounded}
+              style={{ maxWidth: 'none' }}
             />
           ) : (
-            <div
-              className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center text-[15px] font-bold"
+            <Center
+              className="nexdev-fade-in"
+              w={config.logoSize}
+              h={config.logoSize}
+              fw={700}
+              c="white"
               style={{
-                borderRadius: `${tileRadius}px`,
+                fontSize: `${Math.round(config.logoSize * 0.34)}px`,
+                borderRadius: `${config.rounded}px`,
                 background: accentGrad,
-                boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -8px 14px rgba(0,0,0,0.22), 0 4px 14px ${config.accent}45`,
               }}
             >
               {(config.text || 'N').slice(0, 2)}
-            </div>
-          )}
+            </Center>
+          )
+        ) : (
+          <Group
+            className="nexdev-fade-in"
+            gap={12}
+            wrap="nowrap"
+            p={10}
+            pr={config.showText ? 18 : 10}
+            c="white"
+            style={{
+              position: 'relative',
+              overflow: 'hidden',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRadius: `${config.rounded}px`,
+              // No backdrop-filter — FiveM CEF renders it as an opaque black box.
+              background:
+                'linear-gradient(160deg, rgba(22,22,27,0.94) 0%, rgba(10,10,12,0.96) 60%, rgba(14,14,17,0.94) 100%)',
+              boxShadow: `0 12px 40px rgba(0,0,0,0.55), 0 4px 24px ${config.accent}30, inset 0 1px 0 rgba(255,255,255,0.06)`,
+            }}
+          >
+            {/* Soft sheen across the top of the card */}
+            <Box
+              aria-hidden
+              style={{
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                background:
+                  'linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 45%)',
+              }}
+            />
 
-          {/* Text block */}
-          {config.showText && (
-            <div className="relative flex flex-col justify-center leading-tight min-w-0">
-              <span className="text-[14px] font-semibold text-white">{config.text || 'Nex'}</span>
-              {config.subText ? (
-                <span className="mt-[3px] flex items-center gap-1.5 text-[11px] font-medium text-white/50">
-                  <span
-                    className="h-[5px] w-[5px] rounded-full flex-shrink-0"
-                    style={{ background: accentGrad, boxShadow: `0 0 6px ${config.accent}80` }}
-                  />
-                  {config.subText}
-                </span>
-              ) : null}
-            </div>
-          )}
-        </div>
-      )}
-      </div>
-    </div>
+            {/* Logo keeps its aspect ratio — 40px tall, wide logos grow up to
+                160px instead of being cropped into a square. Falls back to the
+                monogram tile when no URL is set. */}
+            {config.showLogo && logoSrc ? (
+              <Image
+                src={logoSrc}
+                alt=""
+                draggable={false}
+                onLoad={() => measureRef.current()}
+                h={40}
+                w="auto"
+                fit="contain"
+                style={{
+                  position: 'relative',
+                  flexShrink: 0,
+                  maxWidth: '160px',
+                  borderRadius: `${tileRadius}px`,
+                }}
+              />
+            ) : (
+              <Center
+                w={40}
+                h={40}
+                fz={15}
+                fw={700}
+                style={{
+                  position: 'relative',
+                  flexShrink: 0,
+                  borderRadius: `${tileRadius}px`,
+                  background: accentGrad,
+                  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -8px 14px rgba(0,0,0,0.22), 0 4px 14px ${config.accent}45`,
+                }}
+              >
+                {(config.text || 'N').slice(0, 2)}
+              </Center>
+            )}
+
+            {/* Text block */}
+            {config.showText && (
+              <Stack gap={3} miw={0} justify="center" style={{ position: 'relative' }}>
+                <Text fz={14} fw={600} c="white" lh={1.15}>
+                  {config.text || 'Nex'}
+                </Text>
+                {config.subText ? (
+                  <Group gap={6} wrap="nowrap">
+                    <Box
+                      w={5}
+                      h={5}
+                      style={{
+                        borderRadius: '50%',
+                        flexShrink: 0,
+                        background: accentGrad,
+                        boxShadow: `0 0 6px ${config.accent}80`,
+                      }}
+                    />
+                    <Text fz={11} fw={500} c="rgba(255,255,255,0.5)" lh={1.15}>
+                      {config.subText}
+                    </Text>
+                  </Group>
+                ) : null}
+              </Stack>
+            )}
+          </Group>
+        )}
+      </Box>
+    </Box>
   )
 }

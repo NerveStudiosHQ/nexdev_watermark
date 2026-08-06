@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useFadePresence } from './hooks.js'
+import { Box, Transition } from '@mantine/core'
 import { DEFAULT_CONFIG, mergeConfig, clampConfig } from './config.js'
 import { createT } from './locale.js'
 import { nui, isBrowser } from './nui.js'
@@ -157,11 +157,11 @@ export default function App() {
 
   const showWatermark = editMode || panelOpen || (visible && config.enabled)
 
-  // Linger 100ms after close so the panel's fade-out can play.
-  const panelMounted = useFadePresence(panelOpen, 100)
-
   return (
-    <div className={`relative h-full w-full ${isBrowser ? 'browser-bg' : ''}`}>
+    <Box
+      className={isBrowser ? 'browser-bg' : undefined}
+      style={{ position: 'relative', height: '100%', width: '100%' }}
+    >
       {/* Always mounted so visibility changes fade instead of popping */}
       <Watermark
         config={config}
@@ -173,22 +173,30 @@ export default function App() {
         onDragState={setMoving}
       />
 
-      {editMode && <DragToolbar t={t} onSave={saveDrag} onCancel={cancelDrag} dimmed={moving} />}
+      {/* Mantine Transition owns the toolbar / panel enter + exit fades. */}
+      <Transition mounted={editMode} transition="fade" duration={180} exitDuration={100}>
+        {(styles) => (
+          <DragToolbar t={t} onSave={saveDrag} onCancel={cancelDrag} dimmed={moving} style={styles} />
+        )}
+      </Transition>
 
-      {panelMounted && (
-        <AdminPanel
-          config={config}
-          t={t}
-          set={patch}
-          closing={!panelOpen}
-          onSave={saveConfig}
-          onReset={resetDefaults}
-          onClose={() => closePanel(true)}
-          onEnterDrag={enterDrag}
-          onUploadLogo={uploadLogo}
-          upload={upload}
-        />
-      )}
-    </div>
+      <Transition mounted={panelOpen} transition="fade" duration={120} exitDuration={100}>
+        {(styles) => (
+          <AdminPanel
+            config={config}
+            t={t}
+            set={patch}
+            // Stop catching clicks the moment the fade-out starts.
+            style={panelOpen ? styles : { ...styles, pointerEvents: 'none' }}
+            onSave={saveConfig}
+            onReset={resetDefaults}
+            onClose={() => closePanel(true)}
+            onEnterDrag={enterDrag}
+            onUploadLogo={uploadLogo}
+            upload={upload}
+          />
+        )}
+      </Transition>
+    </Box>
   )
 }

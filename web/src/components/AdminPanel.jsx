@@ -1,18 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
+import {
+  Box,
+  Button,
+  CloseButton,
+  ColorInput,
+  FileButton,
+  Flex,
+  Group,
+  NavLink,
+  Paper,
+  ScrollArea,
+  SegmentedControl,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+  Transition,
+} from '@mantine/core'
+import {
+  Droplet,
+  IdCard,
+  Image,
+  Move,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Upload,
+} from 'lucide-react'
 import { createT } from '../locale.js'
 import { useUiScale } from '../hooks.js'
-import {
-  Icon,
-  Card,
-  Row,
-  Segmented,
-  Toggle,
-  TextField,
-  Slider,
-  ColorField,
-  PrimaryButton,
-  OutlineButton,
-} from './controls.jsx'
+import { Row, SettingsCard, ValueSlider } from './controls.jsx'
 
 // Reads a File as a base64 payload we can hand to the Lua server for the
 // FiveManage upload (keeps the API key server-side).
@@ -34,33 +51,39 @@ function readFile(file) {
 }
 
 const TABS = [
-  { id: 'general', icon: 'sliders' },
-  { id: 'display', icon: 'badge' },
-  { id: 'logo', icon: 'image' },
-  { id: 'style', icon: 'sparkle' },
-  { id: 'position', icon: 'move' },
+  { id: 'general', Icon: SlidersHorizontal },
+  { id: 'display', Icon: IdCard },
+  { id: 'logo', Icon: Image },
+  { id: 'style', Icon: Sparkles },
+  { id: 'position', Icon: Move },
 ]
 
-/* Mantine NavLink: flat row, raised neutral background when active. */
-function TabItem({ icon, label, active, onClick }) {
-  return (
-    <div
-      onClick={onClick}
-      className={`flex items-center gap-3 h-10 px-3 rounded-[8px] cursor-pointer transition-colors ${
-        active ? 'bg-[#2c2e33] text-white' : 'text-[#909296] hover:bg-[#25262b] hover:text-[#c1c2c5]'
-      }`}
-    >
-      <Icon name={icon} className="w-[18px] h-[18px] flex-shrink-0" strokeWidth={1.75} />
-      <span className="text-[14px] font-medium">{label}</span>
-    </div>
-  )
+// Mantine Transition definitions for the tab/mode content swap: content enters
+// from below and leaves upwards, so the object in use depends on the phase.
+const SLIDE_IN = {
+  in: { opacity: 1, transform: 'translateY(0)' },
+  out: { opacity: 0, transform: 'translateY(14px)' },
+  transitionProperty: 'opacity, transform',
 }
+const SLIDE_OUT = {
+  in: { opacity: 1, transform: 'translateY(0)' },
+  out: { opacity: 0, transform: 'translateY(-10px)' },
+  transitionProperty: 'opacity, transform',
+}
+// The exit animation finishes just before the content is swapped, so the two
+// timers never race over the same node.
+const EXIT_MS = 140
+const SWAP_MS = 150
+
+// The only thing separating header / sidebar / footer now that every surface
+// shares one fill, so it uses the lightest step in the palette.
+const BORDER = '1px solid var(--mantine-color-dark-4)'
 
 export default function AdminPanel({
   config,
   t = createT(null),
   set,
-  closing = false,
+  style,
   onSave,
   onReset,
   onClose,
@@ -68,9 +91,14 @@ export default function AdminPanel({
   onUploadLogo,
   upload,
 }) {
-  const fileRef = useRef(null)
-  const contentRef = useRef(null)
+  const viewportRef = useRef(null)
+  const resetFileRef = useRef(null)
   const uiScale = useUiScale()
+
+  // Popovers (ColorInput's picker) render into this element rather than the
+  // document body: it is inside the resolution-scale layer, so the dropdown
+  // scales with the panel, but outside the ScrollArea, so it is never clipped.
+  const [popoverTarget, setPopoverTarget] = useState(null)
 
   // Tab switching runs in two phases: the sidebar highlights the target
   // immediately, the old content plays its exit animation, then the content
@@ -89,7 +117,7 @@ export default function AdminPanel({
     setTimeout(() => {
       setShownTab(targetRef.current)
       setTabAnim('in')
-    }, 140)
+    }, SWAP_MS)
   }
 
   const logoOnly = config.mode === 'logo'
@@ -109,13 +137,13 @@ export default function AdminPanel({
     modeTargetRef.current = v
     setModeAnim('out')
     // Scroll home during the exit so the shorter content never jumps.
-    contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+    viewportRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
     if (firstSwitch) {
       setTimeout(() => {
         setShownMode(modeTargetRef.current)
         setModeAnim('in')
         modeTargetRef.current = null
-      }, 140)
+      }, SWAP_MS)
     }
   }
 
@@ -140,12 +168,18 @@ export default function AdminPanel({
     }
   }, [peek])
 
-  const pickFile = async (e) => {
-    const file = e.target.files?.[0]
+  const pickFile = async (file) => {
     if (!file) return
     const payload = await readFile(file)
     onUploadLogo(payload)
-    e.target.value = ''
+    // Let the same file be picked again after a failed upload.
+    resetFileRef.current?.()
+  }
+
+  const colorPopover = {
+    withinPortal: true,
+    portalProps: { target: popoverTarget ?? undefined },
+    position: 'bottom-end',
   }
 
   return (
@@ -153,271 +187,372 @@ export default function AdminPanel({
     // wrapper keeps it the same relative size on every game resolution. Zoom
     // (not a transform) so text re-rasterizes at the final size instead of
     // being stretched blurry.
-    <div
-      className="pointer-events-auto absolute inset-0 flex items-center justify-center p-6"
+    <Box
+      ref={setPopoverTarget}
+      p="lg"
       style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        pointerEvents: 'auto',
         zoom: uiScale !== 1 ? uiScale : undefined,
-        // Stop catching clicks the moment the fade-out starts.
-        pointerEvents: closing ? 'none' : undefined,
+        ...style,
       }}
     >
-      <div
-        className={`${closing ? 'nexdev-fade-out' : 'nexdev-fade-in'} relative w-[800px] max-w-full flex flex-col overflow-hidden rounded-[12px] border border-[#2c2e33] bg-[#1a1b1e] text-[#c1c2c5] shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-opacity duration-200 ease-out ${
-          peek ? 'opacity-[0.15]' : 'opacity-100'
-        }`}
-        style={{ height: 'min(480px, 88vh)' }}
+      <Paper
+        w={1000}
+        maw="100%"
+        radius={15}
+        withBorder
+        bg="dark.7"
+        style={{
+          height: 'min(600px, 92vh)',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          opacity: peek ? 0.15 : 1,
+          transition: 'opacity 200ms ease',
+        }}
       >
         {/* Header — title block on the left, close button on the right */}
-        <div className="flex items-center justify-between h-[64px] px-5 border-b border-[#2c2e33] bg-[#141517] flex-shrink-0">
-          <div className="flex flex-col justify-center min-w-0">
-            <span className="text-[17px] font-bold text-white leading-tight whitespace-nowrap">
-              {t('title')}
-            </span>
-            <span className="mt-0.5 text-[12px] text-[#909296] leading-tight whitespace-nowrap truncate">
-              {t('subtitle')}
-            </span>
-          </div>
-          <div
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[#909296] cursor-pointer hover:bg-[#25262b] hover:text-white transition-colors"
-          >
-            <Icon name="close" className="w-4 h-4" />
-          </div>
-        </div>
+        <Group
+          justify="space-between"
+          wrap="nowrap"
+          h={75}
+          px="lg"
+          style={{ borderBottom: BORDER, flexShrink: 0 }}
+        >
+          {/* Bare outline mark — no tile, no border. Sized so its left edge sits
+              on the sidebar's icon column (25px) and the title starts exactly
+              where the nav labels do (25 + 22 + 13 = 60px). */}
+          <Group gap={13} wrap="nowrap" miw={0}>
+            <Droplet size={22} strokeWidth={1.75} color="var(--mantine-color-white)" />
+            <Stack gap={2} miw={0}>
+              <Text size="lg" fw={600} c="white" lh={1.2} style={{ letterSpacing: '-0.01em' }}>
+                {t('title')}
+              </Text>
+              <Text size="xs" c="dimmed" lh={1.25} truncate>
+                {t('subtitle')}
+              </Text>
+            </Stack>
+          </Group>
+          <CloseButton size="lg" radius="md" c="dimmed" onClick={onClose} />
+        </Group>
 
         {/* Body */}
-        <div className="flex flex-1 min-h-0">
+        <Flex flex={1} mih={0}>
           {/* Sidebar */}
-          <div className="relative w-[212px] flex-shrink-0 flex flex-col border-r border-[#2c2e33] bg-[#141517] p-3">
-            <div className="flex flex-col gap-1">
+          <Box
+            w={245}
+            // 10 + NavLink's 15px inline padding = 25, the same left inset the
+            // header, content and footer use. One column all the way down.
+            p={10}
+            style={{ flexShrink: 0, borderRight: BORDER }}
+          >
+            <Stack gap={2}>
               {TABS.map((tab) => (
-                <TabItem
+                <NavLink
                   key={tab.id}
-                  icon={tab.icon}
-                  label={t(`tabs.${tab.id}`)}
+                  h={45}
                   active={activeTab === tab.id}
+                  c={activeTab === tab.id ? 'white' : 'dimmed'}
+                  label={t(`tabs.${tab.id}`)}
+                  leftSection={<tab.Icon size={20} strokeWidth={1.75} />}
                   onClick={() => switchTab(tab.id)}
                 />
               ))}
-            </div>
-          </div>
+            </Stack>
+          </Box>
 
           {/* Content */}
-          <div className="relative flex-1 flex flex-col min-w-0">
-          <div
-            key={shownTab}
-            ref={contentRef}
-            className={`${tabAnim === 'out' ? 'nexdev-tab-out' : 'nexdev-tab-in'} flex-1 overflow-y-auto [scrollbar-gutter:stable] px-5 pt-5 pb-4 flex flex-col gap-3 min-h-0`}
-          >
-            {shownTab === 'general' && (
-              <Card>
-                <Row label={t('general.enabled')} hint={t('general.enabled_hint')}>
-                  <Toggle checked={config.enabled} onChange={(v) => set({ enabled: v })} />
-                </Row>
-                <Row label={t('general.blink')} hint={t('general.blink_hint')}>
-                  <Toggle checked={config.blink} onChange={(v) => set({ blink: v })} />
-                </Row>
-                <Row label={t('general.dm_hide')} hint={t('general.dm_hide_hint')}>
-                  <Slider
-                    value={config.txHideDuration}
-                    min={1000}
-                    max={30000}
-                    step={500}
-                    onChange={(v) => set({ txHideDuration: v })}
-                    onDragStart={startPeek}
-                    format={(v) => `${(v / 1000).toFixed(1)}s`}
-                  />
-                </Row>
-              </Card>
-            )}
+          <Flex direction="column" flex={1} miw={0}>
+            <ScrollArea flex={1} mih={0} viewportRef={viewportRef} offsetScrollbars="y">
+              <Transition
+                mounted={tabAnim === 'in'}
+                transition={tabAnim === 'in' ? SLIDE_IN : SLIDE_OUT}
+                duration={280}
+                exitDuration={EXIT_MS}
+                timingFunction="cubic-bezier(0.22, 1, 0.36, 1)"
+              >
+                {(styles) => (
+                  <Stack key={shownTab} gap="sm" px="lg" pt="lg" pb="md" style={styles}>
+                    {shownTab === 'general' && (
+                      <SettingsCard>
+                        <Row label={t('general.enabled')} hint={t('general.enabled_hint')}>
+                          <Switch
+                            checked={config.enabled}
+                            onChange={(e) => set({ enabled: e.currentTarget.checked })}
+                          />
+                        </Row>
+                        <Row label={t('general.blink')} hint={t('general.blink_hint')}>
+                          <Switch
+                            checked={config.blink}
+                            onChange={(e) => set({ blink: e.currentTarget.checked })}
+                          />
+                        </Row>
+                        <Row label={t('general.dm_hide')} hint={t('general.dm_hide_hint')}>
+                          <ValueSlider
+                            value={config.txHideDuration}
+                            min={1000}
+                            max={30000}
+                            step={500}
+                            onChange={(v) => set({ txHideDuration: v })}
+                            onDragStart={startPeek}
+                            format={(v) => `${(v / 1000).toFixed(1)}s`}
+                          />
+                        </Row>
+                      </SettingsCard>
+                    )}
 
-            {shownTab === 'display' && (
-              <>
-                <Segmented
-                  value={config.mode || 'badge'}
-                  onChange={changeMode}
-                  options={[
-                    { value: 'badge', label: t('display.badge') },
-                    { value: 'logo', label: t('display.logo_only') },
-                  ]}
-                />
-                <div
-                  key={shownMode}
-                  className={`${modeAnim === 'out' ? 'nexdev-tab-out' : 'nexdev-tab-in'} flex flex-col gap-3`}
-                >
-                  <p className="px-1 text-[12px] leading-relaxed text-[#909296]">
-                    {shownMode === 'logo'
-                      ? t('display.desc_logo')
-                      : t('display.desc_badge')}
-                  </p>
-                  {shownMode !== 'logo' && (
-                    <Card>
-                      <Row label={t('display.show_text')}>
-                        <Toggle checked={config.showText} onChange={(v) => set({ showText: v })} />
-                      </Row>
-                      <Row label={t('display.text_title')}>
-                        <TextField value={config.text} onChange={(v) => set({ text: v })} placeholder="Nex" />
-                      </Row>
-                      <Row label={t('display.text_subtitle')}>
-                        <TextField
-                          value={config.subText}
-                          onChange={(v) => set({ subText: v })}
-                          placeholder="nexdev_watermark"
+                    {shownTab === 'display' && (
+                      <>
+                        <SegmentedControl
+                          value={config.mode || 'badge'}
+                          onChange={changeMode}
+                          data={[
+                            { value: 'badge', label: t('display.badge') },
+                            { value: 'logo', label: t('display.logo_only') },
+                          ]}
                         />
-                      </Row>
-                      <Row label={t('display.show_logo')} hint={t('display.show_logo_hint')}>
-                        <Toggle checked={config.showLogo} onChange={(v) => set({ showLogo: v })} />
-                      </Row>
-                    </Card>
-                  )}
-                </div>
-              </>
-            )}
+                        <Transition
+                          mounted={modeAnim === 'in'}
+                          transition={modeAnim === 'in' ? SLIDE_IN : SLIDE_OUT}
+                          duration={280}
+                          exitDuration={EXIT_MS}
+                          timingFunction="cubic-bezier(0.22, 1, 0.36, 1)"
+                        >
+                          {(modeStyles) => (
+                            <Stack key={shownMode} gap="sm" style={modeStyles}>
+                              <Text size="xs" c="dimmed" px={4} lh={1.6}>
+                                {shownMode === 'logo'
+                                  ? t('display.desc_logo')
+                                  : t('display.desc_badge')}
+                              </Text>
+                              {shownMode !== 'logo' && (
+                                <SettingsCard>
+                                  <Row label={t('display.show_text')}>
+                                    <Switch
+                                      checked={config.showText}
+                                      onChange={(e) => set({ showText: e.currentTarget.checked })}
+                                    />
+                                  </Row>
+                                  <Row label={t('display.text_title')}>
+                                    <TextInput
+                                      w={275}
+                                      value={config.text ?? ''}
+                                      onChange={(e) => set({ text: e.currentTarget.value })}
+                                      placeholder="Nex"
+                                    />
+                                  </Row>
+                                  <Row label={t('display.text_subtitle')}>
+                                    <TextInput
+                                      w={275}
+                                      value={config.subText ?? ''}
+                                      onChange={(e) => set({ subText: e.currentTarget.value })}
+                                      placeholder="nexdev_watermark"
+                                    />
+                                  </Row>
+                                  <Row
+                                    label={t('display.show_logo')}
+                                    hint={t('display.show_logo_hint')}
+                                  >
+                                    <Switch
+                                      checked={config.showLogo}
+                                      onChange={(e) => set({ showLogo: e.currentTarget.checked })}
+                                    />
+                                  </Row>
+                                </SettingsCard>
+                              )}
+                            </Stack>
+                          )}
+                        </Transition>
+                      </>
+                    )}
 
-            {shownTab === 'logo' && (
-              <Card>
-                <Row label={t('logo.url')}>
-                  <TextField
-                    value={config.logoUrl}
-                    onChange={(v) => set({ logoUrl: v })}
-                    placeholder="https://…"
-                  />
-                </Row>
-                <Row label={t('logo.upload')} hint={t('logo.upload_hint')}>
-                  <input ref={fileRef} type="file" accept="image/*" onChange={pickFile} className="hidden" />
-                  <OutlineButton small disabled={upload.busy} onClick={() => fileRef.current?.click()}>
-                    <Icon name="upload" className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    {upload.busy ? t('logo.uploading') : t('logo.choose_file')}
-                  </OutlineButton>
-                </Row>
-                {logoOnly && (
-                  <Row label={t('logo.size')} hint={t('logo.size_hint')}>
-                    <Slider
-                      value={config.logoSize}
-                      min={32}
-                      max={256}
-                      step={2}
-                      onChange={(v) => set({ logoSize: v })}
-                      onDragStart={startPeek}
-                      format={(v) => `${v}px`}
-                    />
-                  </Row>
+                    {shownTab === 'logo' && (
+                      <SettingsCard>
+                        <Row label={t('logo.url')}>
+                          <TextInput
+                            w={275}
+                            value={config.logoUrl ?? ''}
+                            onChange={(e) => set({ logoUrl: e.currentTarget.value })}
+                            placeholder="https://…"
+                          />
+                        </Row>
+                        <Row label={t('logo.upload')} hint={t('logo.upload_hint')}>
+                          <FileButton onChange={pickFile} accept="image/*" resetRef={resetFileRef}>
+                            {(props) => (
+                              <Button
+                                {...props}
+                                size="sm"
+                                fz={15}
+                                variant="default"
+                                loading={upload.busy}
+                                leftSection={<Upload size={16} strokeWidth={1.75} />}
+                              >
+                                {upload.busy ? t('logo.uploading') : t('logo.choose_file')}
+                              </Button>
+                            )}
+                          </FileButton>
+                        </Row>
+                        {logoOnly && (
+                          <Row label={t('logo.size')} hint={t('logo.size_hint')}>
+                            <ValueSlider
+                              value={config.logoSize}
+                              min={32}
+                              max={256}
+                              step={2}
+                              onChange={(v) => set({ logoSize: v })}
+                              onDragStart={startPeek}
+                              format={(v) => `${v}px`}
+                            />
+                          </Row>
+                        )}
+                        {upload.message ? (
+                          <Text
+                            py={10}
+                            ta="right"
+                            size="xs"
+                            fw={upload.ok ? 500 : 600}
+                            c={upload.ok ? 'dimmed' : 'white'}
+                          >
+                            {upload.message}
+                          </Text>
+                        ) : null}
+                      </SettingsCard>
+                    )}
+
+                    {shownTab === 'style' && (
+                      <>
+                        <SettingsCard>
+                          {!logoOnly && (
+                            <Row label={t('style.scale')}>
+                              <ValueSlider
+                                value={config.scale}
+                                min={0.4}
+                                max={2.5}
+                                step={0.05}
+                                onChange={(v) => set({ scale: v })}
+                                onDragStart={startPeek}
+                                format={(v) => `${v.toFixed(2)}x`}
+                              />
+                            </Row>
+                          )}
+                          <Row label={t('style.opacity')}>
+                            <ValueSlider
+                              value={config.opacity}
+                              min={0.1}
+                              max={1}
+                              step={0.02}
+                              onChange={(v) => set({ opacity: v })}
+                              onDragStart={startPeek}
+                              format={(v) => `${Math.round(v * 100)}%`}
+                            />
+                          </Row>
+                          <Row label={t('style.radius')}>
+                            <ValueSlider
+                              value={config.rounded}
+                              min={0}
+                              max={48}
+                              step={1}
+                              onChange={(v) => set({ rounded: v })}
+                              onDragStart={startPeek}
+                              format={(v) => `${v}px`}
+                            />
+                          </Row>
+                        </SettingsCard>
+                        {!logoOnly && (
+                          <SettingsCard>
+                            <Row label={t('style.accent')} hint={t('style.accent_hint')}>
+                              <ColorInput
+                                w={188}
+                                value={config.accent}
+                                onChange={(v) => set({ accent: v })}
+                                popoverProps={colorPopover}
+                              />
+                            </Row>
+                            <Row label={t('style.accent2')}>
+                              <ColorInput
+                                w={188}
+                                value={config.accent2}
+                                onChange={(v) => set({ accent2: v })}
+                                popoverProps={colorPopover}
+                              />
+                            </Row>
+                          </SettingsCard>
+                        )}
+                      </>
+                    )}
+
+                    {shownTab === 'position' && (
+                      <>
+                        <SettingsCard>
+                          <Row label={t('position.horizontal')}>
+                            <ValueSlider
+                              value={config.xPct}
+                              min={1}
+                              max={99}
+                              step={0.5}
+                              onChange={(v) => set({ xPct: v })}
+                              onDragStart={startPeek}
+                              format={(v) => `${Math.round(v)}%`}
+                            />
+                          </Row>
+                          <Row label={t('position.vertical')}>
+                            <ValueSlider
+                              value={config.yPct}
+                              min={1}
+                              max={99}
+                              step={0.5}
+                              onChange={(v) => set({ yPct: v })}
+                              onDragStart={startPeek}
+                              format={(v) => `${Math.round(v)}%`}
+                            />
+                          </Row>
+                        </SettingsCard>
+                        <SettingsCard>
+                          <Row label={t('position.move')} hint={t('position.move_hint')}>
+                            <Button
+                              size="sm"
+                              fz={15}
+                              variant="default"
+                              onClick={onEnterDrag}
+                              leftSection={<Move size={16} strokeWidth={1.75} />}
+                            >
+                              {t('position.drag_mode')}
+                            </Button>
+                          </Row>
+                        </SettingsCard>
+                      </>
+                    )}
+                  </Stack>
                 )}
-                {upload.message ? (
-                  <div
-                    className={`py-2.5 text-right text-[12px] ${
-                      upload.ok ? 'text-[#909296] font-medium' : 'text-white font-semibold'
-                    }`}
-                  >
-                    {upload.message}
-                  </div>
-                ) : null}
-              </Card>
-            )}
-
-            {shownTab === 'style' && (
-              <>
-                <Card>
-                  {!logoOnly && (
-                    <Row label={t('style.scale')}>
-                      <Slider
-                        value={config.scale}
-                        min={0.4}
-                        max={2.5}
-                        step={0.05}
-                        onChange={(v) => set({ scale: v })}
-                        onDragStart={startPeek}
-                        format={(v) => `${v.toFixed(2)}x`}
-                      />
-                    </Row>
-                  )}
-                  <Row label={t('style.opacity')}>
-                    <Slider
-                      value={config.opacity}
-                      min={0.1}
-                      max={1}
-                      step={0.02}
-                      onChange={(v) => set({ opacity: v })}
-                      onDragStart={startPeek}
-                      format={(v) => `${Math.round(v * 100)}%`}
-                    />
-                  </Row>
-                  <Row label={t('style.radius')}>
-                    <Slider
-                      value={config.rounded}
-                      min={0}
-                      max={48}
-                      step={1}
-                      onChange={(v) => set({ rounded: v })}
-                      onDragStart={startPeek}
-                      format={(v) => `${v}px`}
-                    />
-                  </Row>
-                </Card>
-                {!logoOnly && (
-                  <Card>
-                    <Row label={t('style.accent')} hint={t('style.accent_hint')}>
-                      <ColorField value={config.accent} onChange={(v) => set({ accent: v })} />
-                    </Row>
-                    <Row label={t('style.accent2')}>
-                      <ColorField value={config.accent2} onChange={(v) => set({ accent2: v })} />
-                    </Row>
-                  </Card>
-                )}
-              </>
-            )}
-
-            {shownTab === 'position' && (
-              <>
-                <Card>
-                  <Row label={t('position.horizontal')}>
-                    <Slider
-                      value={config.xPct}
-                      min={1}
-                      max={99}
-                      step={0.5}
-                      onChange={(v) => set({ xPct: v })}
-                      onDragStart={startPeek}
-                      format={(v) => `${Math.round(v)}%`}
-                    />
-                  </Row>
-                  <Row label={t('position.vertical')}>
-                    <Slider
-                      value={config.yPct}
-                      min={1}
-                      max={99}
-                      step={0.5}
-                      onChange={(v) => set({ yPct: v })}
-                      onDragStart={startPeek}
-                      format={(v) => `${Math.round(v)}%`}
-                    />
-                  </Row>
-                </Card>
-                <Card>
-                  <Row label={t('position.move')} hint={t('position.move_hint')}>
-                    <OutlineButton small onClick={onEnterDrag}>
-                      <Icon name="move" className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      {t('position.drag_mode')}
-                    </OutlineButton>
-                  </Row>
-                </Card>
-              </>
-            )}
-          </div>
+              </Transition>
+            </ScrollArea>
 
             {/* Footer */}
-            <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-[#2c2e33]">
-              <OutlineButton onClick={onReset}>
-                <Icon name="reset" className="w-4 h-4" strokeWidth={1.75} />
+            <Group
+              justify="space-between"
+              wrap="nowrap"
+              gap="sm"
+              px="lg"
+              py={18}
+              style={{ borderTop: BORDER }}
+            >
+              <Button
+                variant="default"
+                onClick={onReset}
+                leftSection={<RotateCcw size={19} strokeWidth={1.75} />}
+              >
                 {t('footer.reset')}
-              </OutlineButton>
-              <PrimaryButton onClick={onSave}>
-                {t('footer.save')}
-              </PrimaryButton>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+              </Button>
+              <Button onClick={onSave}>{t('footer.save')}</Button>
+            </Group>
+          </Flex>
+        </Flex>
+      </Paper>
+    </Box>
   )
 }
