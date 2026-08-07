@@ -13,12 +13,9 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(false)
   const [editMode, setEditMode] = useState(false)
   const [moving, setMoving] = useState(false)
-  const [upload, setUpload] = useState({ busy: false, ok: false, message: '' })
 
   const [uiLocale, setUiLocale] = useState(null)
   const t = useMemo(() => createT(uiLocale), [uiLocale])
-  const tRef = useRef(t)
-  tRef.current = t
 
   const baseline = useRef(DEFAULT_CONFIG)
   const editingRef = useRef(false)
@@ -47,7 +44,6 @@ export default function App() {
           baseline.current = merged
           setConfig(merged)
           if (d.locale) setUiLocale(d.locale)
-          setUpload({ busy: false, ok: false, message: '' })
           setEditMode(false)
           setPanelOpen(true)
           break
@@ -55,14 +51,6 @@ export default function App() {
         case 'nexdev_watermark:closePanel':
           setPanelOpen(false)
           setEditMode(false)
-          break
-        case 'nexdev_watermark:uploadResult':
-          if (d.ok && d.url) {
-            setConfig((c) => ({ ...c, logoUrl: d.url, showLogo: true }))
-            setUpload({ busy: false, ok: true, message: tRef.current('logo.uploaded') })
-          } else {
-            setUpload({ busy: false, ok: false, message: d.message || tRef.current('logo.upload_failed') })
-          }
           break
         default:
           break
@@ -98,11 +86,6 @@ export default function App() {
   }
 
   const resetDefaults = () => setConfig(DEFAULT_CONFIG)
-
-  const uploadLogo = (payload) => {
-    setUpload({ busy: true, ok: false, message: '' })
-    nui('nexdev_watermark:uploadLogo', payload)
-  }
 
   const enterDrag = () => {
     setPanelOpen(false)
@@ -176,8 +159,6 @@ export default function App() {
             onReset={resetDefaults}
             onClose={() => closePanel(true)}
             onEnterDrag={enterDrag}
-            onUploadLogo={uploadLogo}
-            upload={upload}
           />
         )}
       </Transition>

@@ -102,30 +102,11 @@ local function notify(src, description, ntype)
     })
 end
 
-local b64chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-local function b64decode(data)
-    data = tostring(data or ''):gsub('[^' .. b64chars .. '=]', '')
-    return (data:gsub('.', function(x)
-        if x == '=' then return '' end
-        local r, f = '', (b64chars:find(x, 1, true) - 1)
-        for i = 6, 1, -1 do r = r .. (f % 2 ^ i - f % 2 ^ (i - 1) > 0 and '1' or '0') end
-        return r
-    end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
-        if #x ~= 8 then return '' end
-        local c = 0
-        for i = 1, 8 do c = c + (x:sub(i, i) == '1' and 2 ^ (8 - i) or 0) end
-        return string.char(c)
-    end))
-end
-local function awaitHttp(url, method, body, headers)
-    local p = promise.new()
-    PerformHttpRequest(url, function(status, respBody)
-        p:resolve({ status = status, body = respBody })
-    end, method, body, headers)
-    return Citizen.Await(p)
-end
 lib.callback.register('nexdev_watermark:getConfig', function()
     return config
+end)
+lib.callback.register('nexdev_watermark:canManage', function(source)
+    return isAllowed(source)
 end)
 lib.callback.register('nexdev_watermark:saveConfig', function(source, patch)
     if not isAllowed(source) then
@@ -136,50 +117,6 @@ lib.callback.register('nexdev_watermark:saveConfig', function(source, patch)
     saveConfig()
     broadcast()
     return true
-end)
-lib.callback.register('nexdev_watermark:uploadLogo', function(source, payload)
-    if not isAllowed(source) then
-        return { ok = false, message = L('notify.no_permission_upload') }
-    end
-    local key = GetConvar('nexdev_fivemanage_key', '')
-    if key == '' then
-        return { ok = false, message = L('upload.missing_key') }
-    end
-    local binary = b64decode(payload and payload.base64)
-    if #binary == 0 then
-        return { ok = false, message = L('upload.empty') }
-    end
-    if #binary > 8 * 1024 * 1024 then
-        return { ok = false, message = L('upload.too_large') }
-    end
-
-    local url = GetConvar('nexdev_fivemanage_url', 'https://api.fivemanage.com/api/image')
-    local filename = cleanStr(payload.name or 'logo.png', 64):gsub('[^%w%._%-]', '_')
-    local mime = cleanStr(payload.mime or 'image/png', 40)
-    local boundary = ('nexwm%d%d'):format(GetGameTimer(), math.random(100000, 999999))
-
-    local body = table.concat({
-        '--' .. boundary,
-        ('Content-Disposition: form-data; name="image"; filename="%s"'):format(filename),
-        'Content-Type: ' .. mime,
-        '',
-        binary,
-        '--' .. boundary .. '--',
-        '',
-    }, '\r\n')
-    local res = awaitHttp(url, 'POST', body, {
-        ['Authorization'] = key,
-        ['Content-Type'] = 'multipart/form-data; boundary=' .. boundary,
-    })
-    if res.status == 200 or res.status == 201 then
-        local ok, resp = pcall(json.decode, res.body or '')
-        local link = ok and resp and (resp.url or resp.link or (resp.data and resp.data.url)) or nil
-        if link then
-            return { ok = true, url = link, message = 'ok' }
-        end
-        return { ok = false, message = L('upload.unexpected') }
-    end
-    return { ok = false, message = L('upload.http_error', tostring(res.status)) }
 end)
 
 local COMMAND = (type(Config.Command) == 'string' and Config.Command ~= '') and Config.Command or 'watermark'

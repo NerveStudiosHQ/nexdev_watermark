@@ -4,7 +4,6 @@ export const UI_DEFAULTS = {
   tabs: {
     general: 'General',
     display: 'Display',
-    logo: 'Logo',
     style: 'Style',
     position: 'Position',
   },
@@ -29,14 +28,8 @@ export const UI_DEFAULTS = {
   },
   logo: {
     url: 'Logo URL',
-    upload: 'Upload image',
-    upload_hint: 'Hosted via FiveManage',
-    choose_file: 'Choose file',
-    uploading: 'Uploading…',
     size: 'Logo size',
     size_hint: 'Height in pixels, width keeps the aspect ratio',
-    uploaded: 'Uploaded — remember to save',
-    upload_failed: 'Upload failed',
   },
   style: {
     scale: 'Scale',

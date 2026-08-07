@@ -4,7 +4,6 @@ import {
   Button,
   CloseButton,
   ColorInput,
-  FileButton,
   Flex,
   Group,
   NavLink,
@@ -20,38 +19,19 @@ import {
 import {
   Droplet,
   IdCard,
-  Image,
   Move,
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
-  Upload,
 } from 'lucide-react'
 import { createT } from '../locale.js'
 import { useUiScale } from '../hooks.js'
 import { CONTROL_HEIGHT } from '../theme.js'
 import { Row, SettingsCard, ValueSlider } from './controls.jsx'
 
-function readFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = String(reader.result || '')
-      resolve({
-        name: file.name,
-        mime: file.type || 'image/png',
-        base64: result.slice(result.indexOf(',') + 1),
-      })
-    }
-    reader.onerror = reject
-    reader.readAsDataURL(file)
-  })
-}
-
 const TABS = [
   { id: 'general', Icon: SlidersHorizontal },
   { id: 'display', Icon: IdCard },
-  { id: 'logo', Icon: Image },
   { id: 'style', Icon: Sparkles },
   { id: 'position', Icon: Move },
 ]
@@ -80,11 +60,8 @@ export default function AdminPanel({
   onReset,
   onClose,
   onEnterDrag,
-  onUploadLogo,
-  upload,
 }) {
   const viewportRef = useRef(null)
-  const resetFileRef = useRef(null)
   const uiScale = useUiScale()
 
   const [popoverTarget, setPopoverTarget] = useState(null)
@@ -133,26 +110,6 @@ export default function AdminPanel({
     setShownMode(config.mode || 'badge')
   }, [config.mode])
 
-  const [peek, setPeek] = useState(false)
-  const startPeek = () => setPeek(true)
-  useEffect(() => {
-    if (!peek) return
-    const end = () => setPeek(false)
-    window.addEventListener('mouseup', end)
-    window.addEventListener('blur', end)
-    return () => {
-      window.removeEventListener('mouseup', end)
-      window.removeEventListener('blur', end)
-    }
-  }, [peek])
-
-  const pickFile = async (file) => {
-    if (!file) return
-    const payload = await readFile(file)
-    onUploadLogo(payload)
-    resetFileRef.current?.()
-  }
-
   const colorPopover = {
     withinPortal: true,
     portalProps: { target: popoverTarget ?? undefined },
@@ -181,12 +138,10 @@ export default function AdminPanel({
         withBorder
         bg="dark.7"
         style={{
-          height: 'min(600px, 92vh)',
+          height: 'min(660px, 92vh)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          opacity: peek ? 0.15 : 1,
-          transition: 'opacity 200ms ease',
         }}
       >
         <Group
@@ -261,7 +216,6 @@ export default function AdminPanel({
                             max={30000}
                             step={500}
                             onChange={(v) => set({ txHideDuration: v })}
-                            onDragStart={startPeek}
                             format={(v) => `${(v / 1000).toFixed(1)}s`}
                           />
                         </Row>
@@ -291,14 +245,24 @@ export default function AdminPanel({
                                   ? t('display.desc_logo')
                                   : t('display.desc_badge')}
                               </Text>
-                              {shownMode !== 'logo' && (
-                                <SettingsCard>
+                              <SettingsCard>
+                                <Row label={t('logo.url')}>
+                                  <TextInput
+                                    w={275}
+                                    value={config.logoUrl ?? ''}
+                                    onChange={(e) => set({ logoUrl: e.currentTarget.value })}
+                                    placeholder="https://…"
+                                  />
+                                </Row>
+                                {shownMode !== 'logo' && (
                                   <Row label={t('display.show_text')}>
                                     <Switch
                                       checked={config.showText}
                                       onChange={(e) => set({ showText: e.currentTarget.checked })}
                                     />
                                   </Row>
+                                )}
+                                {shownMode !== 'logo' && (
                                   <Row label={t('display.text_title')}>
                                     <TextInput
                                       w={275}
@@ -307,6 +271,8 @@ export default function AdminPanel({
                                       placeholder="Nex"
                                     />
                                   </Row>
+                                )}
+                                {shownMode !== 'logo' && (
                                   <Row label={t('display.text_subtitle')}>
                                     <TextInput
                                       w={275}
@@ -315,6 +281,8 @@ export default function AdminPanel({
                                       placeholder="nexdev_watermark"
                                     />
                                   </Row>
+                                )}
+                                {shownMode !== 'logo' && (
                                   <Row
                                     label={t('display.show_logo')}
                                     hint={t('display.show_logo_hint')}
@@ -324,69 +292,28 @@ export default function AdminPanel({
                                       onChange={(e) => set({ showLogo: e.currentTarget.checked })}
                                     />
                                   </Row>
-                                </SettingsCard>
-                              )}
+                                )}
+                              </SettingsCard>
                             </Stack>
                           )}
                         </Transition>
                       </>
                     )}
-                    {shownTab === 'logo' && (
-                      <SettingsCard>
-                        <Row label={t('logo.url')}>
-                          <TextInput
-                            w={275}
-                            value={config.logoUrl ?? ''}
-                            onChange={(e) => set({ logoUrl: e.currentTarget.value })}
-                            placeholder="https://…"
-                          />
-                        </Row>
-                        <Row label={t('logo.upload')} hint={t('logo.upload_hint')}>
-                          <FileButton onChange={pickFile} accept="image/*" resetRef={resetFileRef}>
-                            {(props) => (
-                              <Button
-                                {...props}
-                                size="sm"
-                                fz={15}
-                                variant="default"
-                                loading={upload.busy}
-                                leftSection={<Upload size={16} strokeWidth={1.75} />}
-                              >
-                                {upload.busy ? t('logo.uploading') : t('logo.choose_file')}
-                              </Button>
-                            )}
-                          </FileButton>
-                        </Row>
-                        {logoOnly && (
-                          <Row label={t('logo.size')} hint={t('logo.size_hint')}>
-                            <ValueSlider
-                              value={config.logoSize}
-                              min={32}
-                              max={256}
-                              step={2}
-                              onChange={(v) => set({ logoSize: v })}
-                              onDragStart={startPeek}
-                              format={(v) => `${v}px`}
-                            />
-                          </Row>
-                        )}
-                        {upload.message ? (
-                          <Text
-                            py={10}
-                            ta="right"
-                            size="xs"
-                            fw={upload.ok ? 500 : 600}
-                            c={upload.ok ? 'dimmed' : 'white'}
-                          >
-                            {upload.message}
-                          </Text>
-                        ) : null}
-                      </SettingsCard>
-                    )}
                     {shownTab === 'style' && (
                       <>
                         <SettingsCard>
-                          {!logoOnly && (
+                          {logoOnly ? (
+                            <Row label={t('logo.size')} hint={t('logo.size_hint')}>
+                              <ValueSlider
+                                value={config.logoSize}
+                                min={32}
+                                max={256}
+                                step={2}
+                                onChange={(v) => set({ logoSize: v })}
+                                format={(v) => `${v}px`}
+                              />
+                            </Row>
+                          ) : (
                             <Row label={t('style.scale')}>
                               <ValueSlider
                                 value={config.scale}
@@ -394,7 +321,6 @@ export default function AdminPanel({
                                 max={2.5}
                                 step={0.05}
                                 onChange={(v) => set({ scale: v })}
-                                onDragStart={startPeek}
                                 format={(v) => `${v.toFixed(2)}x`}
                               />
                             </Row>
@@ -406,7 +332,6 @@ export default function AdminPanel({
                               max={1}
                               step={0.02}
                               onChange={(v) => set({ opacity: v })}
-                              onDragStart={startPeek}
                               format={(v) => `${Math.round(v * 100)}%`}
                             />
                           </Row>
@@ -417,7 +342,6 @@ export default function AdminPanel({
                               max={48}
                               step={1}
                               onChange={(v) => set({ rounded: v })}
-                              onDragStart={startPeek}
                               format={(v) => `${v}px`}
                             />
                           </Row>
@@ -454,7 +378,6 @@ export default function AdminPanel({
                               max={99}
                               step={0.5}
                               onChange={(v) => set({ xPct: v })}
-                              onDragStart={startPeek}
                               format={(v) => `${Math.round(v)}%`}
                             />
                           </Row>
@@ -465,7 +388,6 @@ export default function AdminPanel({
                               max={99}
                               step={0.5}
                               onChange={(v) => set({ yPct: v })}
-                              onDragStart={startPeek}
                               format={(v) => `${Math.round(v)}%`}
                             />
                           </Row>

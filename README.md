@@ -14,11 +14,8 @@ Requires [ox_lib](https://github.com/overextended/ox_lib).
    ```cfg
    ensure nexdev_watermark
 
-   # Optional: FiveManage logo upload (https://fivemanage.com)
-   set nexdev_fivemanage_key "YOUR_FIVEMANAGE_API_TOKEN"
-   # set nexdev_fivemanage_url "https://api.fivemanage.com/api/image"   # (default)
-   # set nexdev_manage_ace "nexdev_watermark.manage"                        # (default)
-   # set nexdev_manage_group "group.admin"                               # (default)
+   # set nexdev_manage_ace "nexdev_watermark.manage"   # (default)
+   # set nexdev_manage_group "group.admin"             # (default)
    ```
 3. That's it — the resource works out of the box.
 

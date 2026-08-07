@@ -35,7 +35,7 @@ export function Row({ label, hint, children }) {
   )
 }
 
-export function ValueSlider({ value, min, max, step, onChange, format, onDragStart }) {
+export function ValueSlider({ value, min, max, step, onChange, format }) {
   return (
     <Group gap="sm" wrap="nowrap">
       <Slider
@@ -45,7 +45,6 @@ export function ValueSlider({ value, min, max, step, onChange, format, onDragSta
         max={max}
         step={step}
         onChange={onChange}
-        onMouseDown={onDragStart}
       />
       <Text size="xs" fw={500} ta="right" w={60} style={{ fontVariantNumeric: 'tabular-nums' }}>
         {format ? format(value) : value}

@@ -3,19 +3,11 @@
     "title": "Watermark",
     "no_permission_manage": "You do not have permission to manage the watermark.",
     "no_permission_edit": "You do not have permission to edit the watermark.",
-    "no_permission_upload": "You do not have permission to upload a logo.",
     "saved": "Settings saved and synced to every player.",
     "usage": "Usage: /%s show | hide | reset",
     "enabled": "Watermark enabled.",
     "hidden": "Watermark hidden.",
     "reset": "Watermark reset to defaults."
-  },
-  "upload": {
-    "missing_key": "FiveManage key missing (set nexdev_fivemanage_key)",
-    "empty": "Empty image data",
-    "too_large": "Image too large (max 8MB)",
-    "unexpected": "Unexpected FiveManage response",
-    "http_error": "FiveManage error (%s)"
   },
   "ui": {
     "title": "Watermark Editor",
@@ -23,7 +15,6 @@
     "tabs": {
       "general": "General",
       "display": "Display",
-      "logo": "Logo",
       "style": "Style",
       "position": "Position"
     },
@@ -48,14 +39,8 @@
     },
     "logo": {
       "url": "Logo URL",
-      "upload": "Upload image",
-      "upload_hint": "Hosted via FiveManage",
-      "choose_file": "Choose file",
-      "uploading": "Uploading…",
       "size": "Logo size",
-      "size_hint": "Height in pixels, width keeps the aspect ratio",
-      "uploaded": "Uploaded — remember to save",
-      "upload_failed": "Upload failed"
+      "size_hint": "Height in pixels, width keeps the aspect ratio"
     },
     "style": {
       "scale": "Scale",

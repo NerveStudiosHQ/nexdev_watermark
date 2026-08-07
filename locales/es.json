@@ -3,19 +3,11 @@
     "title": "Marca de agua",
     "no_permission_manage": "No tienes permiso para administrar la marca de agua.",
     "no_permission_edit": "No tienes permiso para editar la marca de agua.",
-    "no_permission_upload": "No tienes permiso para subir un logo.",
     "saved": "Configuración guardada y sincronizada con todos los jugadores.",
     "usage": "Uso: /%s show | hide | reset",
     "enabled": "Marca de agua activada.",
     "hidden": "Marca de agua oculta.",
     "reset": "Marca de agua restablecida a los valores predeterminados."
-  },
-  "upload": {
-    "missing_key": "Falta la clave de FiveManage (configura nexdev_fivemanage_key)",
-    "empty": "Datos de imagen vacíos",
-    "too_large": "Imagen demasiado grande (máx. 8MB)",
-    "unexpected": "Respuesta inesperada de FiveManage",
-    "http_error": "Error de FiveManage (%s)"
   },
   "ui": {
     "title": "Editor de marca de agua",
@@ -23,7 +15,6 @@
     "tabs": {
       "general": "General",
       "display": "Pantalla",
-      "logo": "Logo",
       "style": "Estilo",
       "position": "Posición"
     },
@@ -48,14 +39,8 @@
     },
     "logo": {
       "url": "URL del logo",
-      "upload": "Subir imagen",
-      "upload_hint": "Alojado vía FiveManage",
-      "choose_file": "Elegir archivo",
-      "uploading": "Subiendo…",
       "size": "Tamaño del logo",
-      "size_hint": "Altura en píxeles, el ancho mantiene la proporción",
-      "uploaded": "Subido — recuerda guardar",
-      "upload_failed": "Error al subir"
+      "size_hint": "Altura en píxeles, el ancho mantiene la proporción"
     },
     "style": {
       "scale": "Escala",

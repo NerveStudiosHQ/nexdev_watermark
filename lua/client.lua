@@ -54,34 +54,40 @@ CreateThread(function()
     end
 end)
 
+local HIDE_WINDOW_MS = 60000
+local HIDE_BUDGET_MS = 30000
+local hideWindowStart = 0
+local hideUsedMs = 0
+
+local function requestHide(durationMs)
+    local now = GetGameTimer()
+    if now - hideWindowStart > HIDE_WINDOW_MS then
+        hideWindowStart = now
+        hideUsedMs = 0
+    end
+    local allowed = math.min(durationMs, HIDE_BUDGET_MS - hideUsedMs)
+    if allowed <= 0 then return end
+    hideUsedMs = hideUsedMs + allowed
+    eventHiddenUntil = math.max(eventHiddenUntil, now + allowed)
+    pushVisible(false)
+end
+
 local function hideForAnnouncement(message)
     local msg = type(message) == 'string' and message or ''
     local cfg = Config.AnnouncementHide or {}
-    local durationMs = lib.math.clamp(
+    requestHide(lib.math.clamp(
         (cfg.baseMs or 2500) + (#msg * (cfg.perCharMs or 90)),
         cfg.minMs or 5000,
         cfg.maxMs or 20000
-    )
-    eventHiddenUntil = GetGameTimer() + durationMs
-    pushVisible(false)
+    ))
 end
 RegisterNetEvent('nexdev_watermark:txAnnouncement', function(message)
     hideForAnnouncement(message)
 end)
-RegisterNetEvent('txcl:showAnnouncement', function(message)
-    hideForAnnouncement(message)
-end)
-RegisterNetEvent('txAdmin:receiveAnnounce', function(message)
-    hideForAnnouncement(message)
-end)
 local function hideForDirectMessage()
-    local dur = tonumber(config.txHideDuration) or 12000
-    eventHiddenUntil = GetGameTimer() + dur
-    pushVisible(false)
+    requestHide(tonumber(config.txHideDuration) or 12000)
 end
 RegisterNetEvent('nexdev_watermark:txDirectMessage', hideForDirectMessage)
-RegisterNetEvent('txcl:showDirectMessage', hideForDirectMessage)
-RegisterNetEvent('txAdmin:receiveDirectMessage', hideForDirectMessage)
 
 AddStateBagChangeHandler('invOpen', nil, function(bagName, _key, value)
     if not Config.HideInInventory then return end
@@ -92,12 +98,15 @@ AddStateBagChangeHandler('invOpen', nil, function(bagName, _key, value)
 end)
 
 RegisterNetEvent('nexdev_watermark:openPanel', function(cfg)
-    SetNuiFocus(true, true)
-    SendNUIMessage({
-        action = 'nexdev_watermark:openPanel',
-        config = cfg or config,
-        locale = L('ui'),
-    })
+    CreateThread(function()
+        if not lib.callback.await('nexdev_watermark:canManage', false) then return end
+        SetNuiFocus(true, true)
+        SendNUIMessage({
+            action = 'nexdev_watermark:openPanel',
+            config = cfg or config,
+            locale = L('ui'),
+        })
+    end)
 end)
 RegisterNUICallback('nexdev_watermark:closePanel', function(_, cb)
     SetNuiFocus(false, false)
@@ -117,23 +126,6 @@ RegisterNUICallback('nexdev_watermark:saveConfig', function(data, cb)
         end
     end)
 end)
-RegisterNUICallback('nexdev_watermark:uploadLogo', function(data, cb)
-    cb('ok')
-    CreateThread(function()
-        local result = lib.callback.await('nexdev_watermark:uploadLogo', false, {
-            name = data.name,
-            mime = data.mime,
-            base64 = data.base64,
-        })
-        SendNUIMessage({
-            action = 'nexdev_watermark:uploadResult',
-            ok = result and result.ok or false,
-            url = result and result.url or nil,
-            message = result and result.message or nil,
-        })
-    end)
-end)
-
 exports('SetWatermarkVisible', function(state)
     manualOverride = state and true or false
     pushVisible(false)
@@ -150,10 +142,6 @@ exports('GetConfig', function()
 end)
 
 RegisterNetEvent('nexdev_watermark:setVisible', function(state)
-    manualOverride = state and true or false
-    pushVisible(false)
-end)
-RegisterNetEvent('DisplayWM', function(state)
     manualOverride = state and true or false
     pushVisible(false)
 end)
